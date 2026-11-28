@@ -25,54 +25,29 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
     DhakaDatePipe,
   ],
   template: `
-    <!-- 1. Hero Banner -->
+    <!-- 1. Full-Bleed Hero Banner with Inline Search (matching UI reference) -->
     <section class="hero-section">
-      <div class="container hero-grid">
-        <div class="hero-copy">
-          <span class="hero-pill">{{ i18n.t('heroBadge') }}</span>
-          <h1 class="hero-title">{{ i18n.t('heroTitle') }}</h1>
-          <p class="hero-subtitle">{{ i18n.t('heroSubtitle') }}</p>
-          <div class="hero-actions">
-            <a routerLink="/find-donors" class="btn btn-primary">
-              {{ i18n.t('ctaFindDonor') }}
-            </a>
-            <a routerLink="/request-blood" class="btn btn-navy">
-              {{ i18n.t('ctaRequestBlood') }}
-            </a>
-          </div>
-        </div>
+      <div class="container hero-center">
+        <span class="hero-pill">{{ i18n.t('heroBadge') }}</span>
+        <h1 class="hero-title">{{ i18n.t('heroTitle') }}</h1>
+        <p class="hero-subtitle">{{ i18n.t('heroSubtitle') }}</p>
 
-        <div class="hero-visual card">
-          <img
-            src="/images/hero-donation.jpg"
-            width="640"
-            height="360"
-            alt="স্বেচ্ছাসেবী রক্তদাতা ও স্বাস্থ্যকর্মী"
-            class="hero-img"
-            loading="eager"
-          />
-        </div>
-      </div>
-    </section>
-
-    <!-- 2. Quick Donor Search -->
-    <section class="section" aria-labelledby="quick-search-heading">
-      <div class="container">
-        <div class="card search-card">
-          <h2 id="quick-search-heading" class="section-title">
-            {{ i18n.t('quickSearchTitle') }}
-          </h2>
-          <p class="section-subtitle">{{ i18n.t('quickSearchSubtitle') }}</p>
-
+        <!-- Floating Search Card -->
+        <div class="card hero-search-card">
           <form class="quick-form" (ngSubmit)="submitQuickSearch()">
-            <div class="form-group">
-              <label class="form-label" for="home-bg">{{ i18n.t('bloodGroup') }}</label>
-              <select id="home-bg" class="form-control" [(ngModel)]="selectedBloodGroupId" name="bloodGroupId">
-                <option value="">{{ i18n.t('selectBloodGroup') }}</option>
-                @for (bg of data()?.bloodGroups ?? []; track bg.id) {
-                  <option [value]="bg.id">{{ bg.code }} — {{ i18n.pick(bg.nameBn, bg.nameEn) }}</option>
-                }
-              </select>
+            <div class="hero-search-top">
+              <div class="form-group bg-select-group">
+                <label class="form-label" for="home-bg">{{ i18n.t('bloodGroup') }}</label>
+                <select id="home-bg" class="form-control" [(ngModel)]="selectedBloodGroupId" name="bloodGroupId">
+                  <option value="">{{ i18n.t('selectBloodGroup') }}</option>
+                  @for (bg of data()?.bloodGroups ?? []; track bg.id) {
+                    <option [value]="bg.id">{{ bg.code }} — {{ i18n.pick(bg.nameBn, bg.nameEn) }}</option>
+                  }
+                </select>
+              </div>
+              <button type="submit" class="btn btn-primary hero-search-btn">
+                🔍 {{ i18n.t('searchNow') }}
+              </button>
             </div>
 
             <app-location-cascade
@@ -81,59 +56,92 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
               [defaultToShyamnagar]="true"
               (selectionChange)="onLocationChange($event)"
             />
-
-            <button type="submit" class="btn btn-primary search-submit">
-              {{ i18n.t('searchNow') }}
-            </button>
           </form>
         </div>
       </div>
     </section>
 
-    <!-- 3. Real Database Statistics -->
-    <section class="section section-muted" aria-labelledby="stats-heading">
+    <!-- 2. Split Dual Action Banner (Register / Request Blood) -->
+    <section class="split-cta-section" aria-label="Primary actions">
       <div class="container">
-        <div class="section-header">
-          <div>
-            <h2 id="stats-heading" class="section-title">
-              {{ i18n.locale() === 'bn' ? 'প্ল্যাটফর্মের প্রকৃত পরিসংখ্যান' : 'Live Platform Statistics' }}
-            </h2>
-            <p class="section-subtitle">
-              {{ i18n.locale() === 'bn' ? 'সরাসরি ডাটাবেজ থেকে প্রাপ্ত তথ্য' : 'Computed directly from verified database records' }}
-            </p>
-          </div>
+        <div class="split-cta-grid">
+          <a routerLink="/register-donor" class="split-card split-red">
+            <div>
+              <h2 class="split-title">{{ i18n.t('becomeDonorTitle') }}</h2>
+              <p class="split-desc">
+                {{
+                  i18n.locale() === 'bn'
+                    ? 'স্বেচ্ছাসেবী রক্তদাতা হিসেবে নাম যুক্ত করুন — আপনার একটি সিদ্ধান্ত বাঁচাবে প্রাণ।'
+                    : 'Join verified volunteers in Shyamnagar & across Bangladesh to save lives safely.'
+                }}
+              </p>
+            </div>
+            <span class="split-arrow" aria-hidden="true">→</span>
+          </a>
+
+          <a routerLink="/request-blood" class="split-card split-navy">
+            <div>
+              <h2 class="split-title">{{ i18n.t('ctaRequestBlood') }}</h2>
+              <p class="split-desc">
+                {{
+                  i18n.locale() === 'bn'
+                    ? 'রোগীর জন্য জরুরি রক্ত প্রয়োজন হলে যাচাইকৃত আবেদন প্রকাশ ও দাতা খুঁজুন।'
+                    : 'Submit an emergency patient blood request for admin verification & matching.'
+                }}
+              </p>
+            </div>
+            <span class="split-arrow" aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Available Blood Donors — 8 Dark Navy Cards (from real DB counts) -->
+    <section class="section" aria-labelledby="bg-grid-heading">
+      <div class="container">
+        <div class="section-center-head">
+          <h2 id="bg-grid-heading" class="section-title">
+            {{ i18n.locale() === 'bn' ? 'প্রস্তুত রক্তদাতার তালিকা' : 'Available Blood Donors' }}
+          </h2>
+          <p class="section-subtitle">
+            {{
+              i18n.locale() === 'bn'
+                ? 'গ্রুপ অনুযায়ী বর্তমানে প্রস্তুত রক্তদাতা খুঁজতে নিচের কার্ডে ক্লিক করুন'
+                : 'Select a blood group below to view verified available donors'
+            }}
+          </p>
           @if (data()?.statistics?.isDemoEnvironment) {
-            <span class="pill pill-warning">{{ i18n.t('demoDataBadge') }}</span>
+            <span class="pill pill-warning demo-center-pill">{{ i18n.t('demoDataBadge') }}</span>
           }
         </div>
 
         @if (loading() || error()) {
           <app-state-feedback [loading]="loading()" [error]="error()" (retry)="loadHome()" />
         } @else if (data(); as home) {
-          <div class="grid grid-4">
-            <div class="card stat-card">
-              <span class="stat-value">{{ home.statistics.approvedDonors }}</span>
-              <span class="stat-label">{{ i18n.t('statsApprovedDonors') }}</span>
-            </div>
-            <div class="card stat-card">
-              <span class="stat-value success">{{ home.statistics.availableDonors }}</span>
-              <span class="stat-label">{{ i18n.t('statsAvailableDonors') }}</span>
-            </div>
-            <div class="card stat-card">
-              <span class="stat-value">{{ home.statistics.totalDonations }}</span>
-              <span class="stat-label">{{ i18n.t('statsTotalDonations') }}</span>
-            </div>
-            <div class="card stat-card">
-              <span class="stat-value primary">{{ home.statistics.activeRequests }}</span>
-              <span class="stat-label">{{ i18n.t('statsActiveRequests') }}</span>
-            </div>
+          <div class="grid grid-4 bg-navy-grid">
+            @for (bg of home.bloodGroups; track bg.id) {
+              <a
+                [routerLink]="['/find-donors']"
+                [queryParams]="{ bloodGroupId: bg.id }"
+                class="bg-navy-card"
+              >
+                <div class="bg-navy-code">
+                  <span class="drop-ic" aria-hidden="true">🩸</span>
+                  <span>{{ bg.code }}</span>
+                </div>
+                <span class="bg-navy-count">
+                  ({{ home.statistics.bloodGroupCounts?.[bg.id] ?? 0 }})
+                </span>
+                <span class="bg-watermark" aria-hidden="true">🩸</span>
+              </a>
+            }
           </div>
         }
       </div>
     </section>
 
     <!-- 4. Urgent Blood Requests -->
-    <section class="section" aria-labelledby="urgent-heading">
+    <section class="section section-muted" aria-labelledby="urgent-heading">
       <div class="container">
         <div class="section-header">
           <div>
@@ -158,15 +166,15 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
                 </div>
                 <h3 class="req-hospital">{{ req.hospitalName }}</h3>
                 <p class="req-meta">
-                  {{ i18n.pick(req.location.upazila.nameBn, req.location.upazila.nameEn) }},
+                  📍 {{ i18n.pick(req.location.upazila.nameBn, req.location.upazila.nameEn) }},
                   {{ i18n.pick(req.location.district.nameBn, req.location.district.nameEn) }}
                 </p>
                 <p class="req-meta">
-                  {{ i18n.locale() === 'bn' ? 'প্রয়োজন:' : 'Needed:' }}
+                  🩸 {{ i18n.locale() === 'bn' ? 'প্রয়োজন:' : 'Needed:' }}
                   {{ req.unitsNeeded }} {{ i18n.locale() === 'bn' ? 'ব্যাগ' : 'unit(s)' }} ·
                   {{ req.requiredAt | dhakaDate }}
                 </p>
-                <a [routerLink]="['/blood-requests', req.id]" class="btn btn-soft btn-sm req-btn">
+                <a [routerLink]="['/blood-requests', req.id]" class="btn btn-primary btn-sm req-btn">
                   {{ i18n.locale() === 'bn' ? 'বিস্তারিত ও যোগাযোগ' : 'View & Help' }}
                 </a>
               </article>
@@ -180,39 +188,99 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
       </div>
     </section>
 
-    <!-- 5. About Nurnagar Blood Bank -->
+    <!-- 5. About Section (Blush Pink + Photo Left + 3 Feature Pillars Right) -->
     @if (data()?.content?.about; as about) {
-      <section class="section section-muted" aria-labelledby="about-heading">
-        <div class="container grid grid-2">
-          <div>
+      <section class="section about-pink-section" aria-labelledby="about-heading">
+        <div class="container about-split-grid">
+          <div class="about-photo-wrap">
+            <img
+              src="/images/donor-community.jpg"
+              width="640"
+              height="420"
+              alt="নুরনগর ব্লাড ব্যাংক স্বেচ্ছাসেবী রক্তদাতা ও স্বাস্থ্যকর্মী"
+              class="about-photo"
+              loading="lazy"
+            />
+          </div>
+          <div class="about-copy-wrap">
             <h2 id="about-heading" class="section-title">
               {{ i18n.pick(about.titleBn, about.titleEn) }}
             </h2>
             <p class="about-body">{{ i18n.pick(about.bodyBn, about.bodyEn) }}</p>
-            <a routerLink="/about" class="btn btn-outline btn-sm">
-              {{ i18n.t('navAbout') }} →
-            </a>
-          </div>
-          <div class="card section-pink">
-            <img
-              src="/images/donor-community.jpg"
-              width="480"
-              height="300"
-              alt="নুরনগর ব্লাড ব্যাংক স্বেচ্ছাসেবী রক্তদাতা দল"
-              class="section-img"
-              loading="lazy"
-            />
-            <h3 class="section-title">{{ i18n.t('becomeDonorTitle') }}</h3>
-            <p class="about-body">{{ i18n.t('becomeDonorBody') }}</p>
-            <a routerLink="/register-donor" class="btn btn-primary">
-              {{ i18n.t('becomeDonorBtn') }}
-            </a>
+
+            <div class="pillar-list">
+              <div class="pillar-row">
+                <span class="pillar-ic" aria-hidden="true">🛡</span>
+                <div>
+                  <strong>{{ i18n.locale() === 'bn' ? 'যাচাইকৃত ও নিরাপদ ডেটা' : 'Verified & Privacy-Protected' }}</strong>
+                  <span>{{ i18n.locale() === 'bn' ? 'অ্যাডমিন যাচাই ও সম্মতি ছাড়া নম্বর প্রকাশ নয়' : 'Admin verification & strict phone consent control' }}</span>
+                </div>
+              </div>
+              <div class="pillar-row">
+                <span class="pillar-ic" aria-hidden="true">❤</span>
+                <div>
+                  <strong>{{ i18n.locale() === 'bn' ? 'সবার জন্য সম্পূর্ণ বিনামূল্যে' : 'Always Free & Voluntary' }}</strong>
+                  <span>{{ i18n.locale() === 'bn' ? 'সম্পূর্ণ অলাভজনক ও মানবিক রক্তদাতা নেটওয়ার্ক' : '100% non-profit humanitarian coordination' }}</span>
+                </div>
+              </div>
+              <div class="pillar-row">
+                <span class="pillar-ic" aria-hidden="true">📍</span>
+                <div>
+                  <strong>{{ i18n.locale() === 'bn' ? 'শ্যামনগর থেকে সমগ্র বাংলাদেশ' : 'District & Upazila Coverage' }}</strong>
+                  <span>{{ i18n.locale() === 'bn' ? '৬৪ জেলা ও সকল উপজেলায় দ্রুত দাতা অনুসন্ধান' : 'Filter across all 64 districts & upazilas' }}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="hero-actions">
+              <a routerLink="/about" class="btn btn-navy btn-sm">
+                {{ i18n.t('navAbout') }} →
+              </a>
+              <a routerLink="/register-donor" class="btn btn-primary btn-sm">
+                {{ i18n.t('becomeDonorBtn') }}
+              </a>
+            </div>
           </div>
         </div>
       </section>
     }
 
-    <!-- 6. Blood Donation Information -->
+    <!-- 6. Live Impact Statistics Banner over Photo Backdrop -->
+    @if (data(); as home) {
+      <section class="stats-banner" aria-labelledby="stats-heading">
+        <div class="container">
+          <div class="stats-banner-head">
+            <h2 id="stats-heading" class="stats-banner-title">
+              {{ i18n.locale() === 'bn' ? 'নিরাপদ রক্তদান সেবায় আমাদের অগ্রগতি' : 'Committed to Safer, Faster Voluntary Blood Service' }}
+            </h2>
+          </div>
+          <div class="grid grid-4 stats-banner-grid">
+            <div class="impact-stat">
+              <span class="impact-ic" aria-hidden="true">🩸</span>
+              <span class="impact-val">{{ home.statistics.approvedDonors }}</span>
+              <span class="impact-lbl">{{ i18n.t('statsApprovedDonors') }}</span>
+            </div>
+            <div class="impact-stat">
+              <span class="impact-ic" aria-hidden="true">✓</span>
+              <span class="impact-val">{{ home.statistics.availableDonors }}</span>
+              <span class="impact-lbl">{{ i18n.t('statsAvailableDonors') }}</span>
+            </div>
+            <div class="impact-stat">
+              <span class="impact-ic" aria-hidden="true">🏥</span>
+              <span class="impact-val">{{ home.statistics.totalDonations }}</span>
+              <span class="impact-lbl">{{ i18n.t('statsTotalDonations') }}</span>
+            </div>
+            <div class="impact-stat">
+              <span class="impact-ic" aria-hidden="true">📍</span>
+              <span class="impact-val">{{ home.statistics.coveredUpazilas }}</span>
+              <span class="impact-lbl">{{ i18n.t('statsCoveredUpazilas') }}</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    }
+
+    <!-- 7. Blood Donation Information -->
     <section class="section" aria-labelledby="guide-heading">
       <div class="container">
         <div class="section-header">
@@ -246,7 +314,7 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
       </div>
     </section>
 
-    <!-- 7. Campaigns -->
+    <!-- 8. Campaigns & Gallery Highlights -->
     @if (data()?.campaigns?.length) {
       <section class="section section-muted" aria-labelledby="campaigns-heading">
         <div class="container">
@@ -281,7 +349,7 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
       </section>
     }
 
-    <!-- 8. FAQ Preview -->
+    <!-- 9. FAQ Preview -->
     @if (data()?.faqs?.length) {
       <section class="section" aria-labelledby="faq-heading">
         <div class="container">
@@ -335,42 +403,268 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
   styles: [
     `
       .hero-section {
-        background: linear-gradient(135deg, #FFF5F7 0%, #FFFFFF 60%, #F1F5F9 100%);
-        padding-block: 36px;
-        border-bottom: 1px solid var(--nbb-border);
+        background:
+          linear-gradient(rgba(15, 23, 46, 0.78), rgba(15, 23, 46, 0.84)),
+          url('/images/hero-donation.jpg') center/cover no-repeat;
+        color: #FFFFFF;
+        padding-top: 48px;
+        padding-bottom: 64px;
       }
-      .hero-grid {
-        display: grid;
-        gap: 24px;
+      .hero-center {
+        display: flex;
+        flex-direction: column;
         align-items: center;
-      }
-      @media (min-width: 900px) {
-        .hero-grid {
-          grid-template-columns: 1.3fr 0.9fr;
-        }
+        text-align: center;
       }
       .hero-pill {
         display: inline-block;
-        background: var(--nbb-primary-soft);
-        color: var(--nbb-primary-dark);
+        background: rgba(255, 255, 255, 0.16);
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        color: #FFFFFF;
         padding: 6px 14px;
         border-radius: 999px;
         font-weight: 700;
-        font-size: 0.875rem;
-        margin-bottom: 12px;
+        font-size: 0.85rem;
+        margin-bottom: 14px;
       }
       .hero-title {
         margin: 0 0 12px;
-        font-size: clamp(1.75rem, 4.5vw, 2.75rem);
+        font-size: clamp(1.65rem, 4vw, 2.75rem);
         font-weight: 800;
-        color: var(--nbb-navy);
-        line-height: 1.2;
+        color: #FFFFFF;
+        line-height: 1.25;
+        max-width: 22ch;
       }
       .hero-subtitle {
-        margin: 0 0 22px;
+        margin: 0 0 26px;
+        color: #E2E8F0;
+        font-size: 1rem;
+        max-width: 58ch;
+      }
+      .hero-search-card {
+        width: 100%;
+        max-width: 960px;
+        text-align: left;
+        color: var(--nbb-text);
+        border-radius: 16px;
+        box-shadow: 0 18px 40px rgba(8, 15, 36, 0.35);
+      }
+      .hero-search-top {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+      .bg-select-group {
+        margin-bottom: 0;
+        flex: 1;
+      }
+      .hero-search-btn {
+        min-height: 48px;
+        white-space: nowrap;
+      }
+      @media (min-width: 768px) {
+        .hero-search-top {
+          flex-direction: row;
+          align-items: flex-end;
+        }
+      }
+      .split-cta-section {
+        margin-top: -30px;
+        position: relative;
+        z-index: 5;
+      }
+      .split-cta-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+      }
+      @media (min-width: 768px) {
+        .split-cta-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      .split-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 24px 26px;
+        color: #FFFFFF;
+        transition: filter 0.15s ease;
+      }
+      .split-card:hover {
+        filter: brightness(1.06);
+      }
+      .split-red {
+        background: #E11D38;
+      }
+      .split-navy {
+        background: #233349;
+      }
+      .split-title {
+        margin: 0 0 6px;
+        font-size: 1.25rem;
+        font-weight: 800;
+        color: #FFFFFF;
+      }
+      .split-desc {
+        margin: 0;
+        font-size: 0.9rem;
+        color: rgba(255, 255, 255, 0.9);
+      }
+      .split-arrow {
+        font-size: 1.5rem;
+        font-weight: 800;
+        flex-shrink: 0;
+      }
+      .section-center-head {
+        text-align: center;
+        margin-bottom: 24px;
+      }
+      .demo-center-pill {
+        margin-top: 10px;
+      }
+      .bg-navy-card {
+        position: relative;
+        overflow: hidden;
+        background: #101533;
+        color: #FFFFFF;
+        border-radius: 12px;
+        padding: 22px 16px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        text-align: center;
+        box-shadow: 0 6px 16px rgba(16, 21, 51, 0.16);
+        transition: transform 0.15s ease, background-color 0.15s ease;
+      }
+      .bg-navy-card:hover {
+        transform: translateY(-2px);
+        background: #19224D;
+      }
+      .bg-navy-code {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 1.35rem;
+        font-weight: 800;
+        color: #FF4D67;
+      }
+      .bg-navy-count {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: #E2E8F0;
+      }
+      .bg-watermark {
+        position: absolute;
+        right: -4px;
+        bottom: -8px;
+        font-size: 2.2rem;
+        opacity: 0.12;
+        pointer-events: none;
+      }
+      .about-pink-section {
+        background: #FFF5F7;
+      }
+      .about-split-grid {
+        display: grid;
+        gap: 28px;
+        align-items: center;
+      }
+      @media (min-width: 900px) {
+        .about-split-grid {
+          grid-template-columns: 1fr 1.15fr;
+        }
+      }
+      .about-photo {
+        width: 100%;
+        height: 300px;
+        object-fit: cover;
+        object-position: center 25%;
+        border-radius: 14px;
+        box-shadow: var(--nbb-shadow-md);
+      }
+      .pillar-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin: 18px 0 22px;
+      }
+      .pillar-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+      }
+      .pillar-row div {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .pillar-row strong {
+        color: var(--nbb-navy);
+        font-size: 0.98rem;
+      }
+      .pillar-row span {
         color: var(--nbb-text-muted);
-        font-size: 1.05rem;
-        max-width: 60ch;
+        font-size: 0.875rem;
+      }
+      .pillar-ic {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        background: #FFE2E8;
+        color: #E11D38;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.15rem;
+        flex-shrink: 0;
+      }
+      .stats-banner {
+        background:
+          linear-gradient(rgba(190, 18, 46, 0.90), rgba(145, 12, 36, 0.92)),
+          url('/images/campaign-rural-camp.jpg') center/cover no-repeat;
+        color: #FFFFFF;
+        padding-block: 48px;
+      }
+      .stats-banner-head {
+        text-align: center;
+        margin-bottom: 26px;
+      }
+      .stats-banner-title {
+        margin: 0;
+        color: #FFFFFF;
+        font-size: clamp(1.3rem, 3vw, 1.85rem);
+        font-weight: 800;
+      }
+      .impact-stat {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 4px;
+        padding: 14px;
+        background: rgba(255, 255, 255, 0.10);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        border-radius: 12px;
+      }
+      .impact-ic {
+        font-size: 1.4rem;
+      }
+      .impact-val {
+        font-size: 2rem;
+        font-weight: 800;
+        color: #FFFFFF;
+      }
+      .impact-lbl {
+        font-size: 0.9rem;
+        color: #FDE8EC;
+        font-weight: 600;
       }
       .hero-actions {
         display: flex;
@@ -378,20 +672,6 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
         gap: 12px;
         margin-top: 12px;
       }
-      .hero-visual {
-        display: flex;
-        justify-content: center;
-        padding: 8px;
-        overflow: hidden;
-      }
-      .hero-img {
-        width: 100%;
-        height: 270px;
-        object-fit: cover;
-        object-position: center 25%;
-        border-radius: 12px;
-      }
-      .section-img,
       .camp-img {
         width: 100%;
         height: 200px;
@@ -399,43 +679,6 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
         object-position: center 25%;
         border-radius: 10px;
         margin-bottom: 12px;
-      }
-      .search-card {
-        border-top: 4px solid var(--nbb-primary);
-      }
-      .quick-form {
-        margin-top: 16px;
-      }
-      .search-submit {
-        width: 100%;
-        margin-top: 8px;
-      }
-      @media (min-width: 768px) {
-        .search-submit {
-          width: auto;
-        }
-      }
-      .stat-card {
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-        text-align: center;
-      }
-      .stat-value {
-        font-size: 2rem;
-        font-weight: 800;
-        color: var(--nbb-navy);
-      }
-      .stat-value.success {
-        color: var(--nbb-success);
-      }
-      .stat-value.primary {
-        color: var(--nbb-primary);
-      }
-      .stat-label {
-        font-size: 0.9rem;
-        font-weight: 700;
-        color: var(--nbb-text-muted);
       }
       .req-card {
         display: flex;

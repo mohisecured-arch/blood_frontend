@@ -150,10 +150,15 @@ import { BrandLogoComponent } from '../shared/components/brand-logo.component';
   styles: [
     `
       .top-bar {
-        background: var(--nbb-navy);
+        background: #1A253A;
         color: #FFFFFF;
         font-size: 0.78rem;
         padding-block: 5px;
+      }
+      @media (min-width: 900px) {
+        .top-bar {
+          background: linear-gradient(90deg, #1A253A 0%, #1A253A 68%, #E11D38 68%, #E11D38 100%);
+        }
       }
       .top-bar-inner {
         display: flex;

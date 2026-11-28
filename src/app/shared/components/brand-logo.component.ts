@@ -14,14 +14,14 @@ import { I18nService } from '../../core/i18n/i18n.service';
         aria-hidden="true"
         class="nbb-brand-icon"
       >
-        <rect width="64" height="64" rx="16" fill="#D71936" />
+        <rect width="64" height="64" rx="16" fill="#E11D38" />
         <path
           d="M32 10C32 10 16 27.2 16 38.5C16 47.6127 23.1634 55 32 55C40.8366 55 48 47.6127 48 38.5C48 27.2 32 10 32 10Z"
           fill="#FFFFFF"
         />
         <path
           d="M32 27V43M24 35H40"
-          stroke="#D71936"
+          stroke="#E11D38"
           stroke-width="4.5"
           stroke-linecap="round"
         />
