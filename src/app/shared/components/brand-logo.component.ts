@@ -39,25 +39,44 @@ import { I18nService } from '../../core/i18n/i18n.service';
       .nbb-brand {
         display: inline-flex;
         align-items: center;
-        gap: 10px;
+        gap: 9px;
+        min-width: 0;
       }
       .nbb-brand-icon {
         flex-shrink: 0;
+        width: 34px;
+        height: 34px;
       }
       .nbb-brand-text {
         display: flex;
         flex-direction: column;
         line-height: 1.2;
+        min-width: 0;
       }
       .nbb-brand-name {
         font-weight: 800;
-        font-size: 1.05rem;
+        font-size: 0.98rem;
         color: var(--nbb-navy);
+        white-space: nowrap;
       }
       .nbb-brand-tag {
-        font-size: 0.75rem;
+        display: none;
+        font-size: 0.74rem;
         font-weight: 600;
         color: var(--nbb-primary);
+        white-space: nowrap;
+      }
+      @media (min-width: 520px) {
+        .nbb-brand-icon {
+          width: 40px;
+          height: 40px;
+        }
+        .nbb-brand-name {
+          font-size: 1.06rem;
+        }
+        .nbb-brand-tag {
+          display: block;
+        }
       }
     `,
   ],

@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, signal, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { I18nService } from '../../core/i18n/i18n.service';
@@ -64,6 +64,7 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
           </div>
 
           <app-location-cascade
+            #locCascade
             idPrefix="fd-loc"
             [allowAllBangladesh]="true"
             [defaultToShyamnagar]="!hasInitialLocationQuery"
@@ -88,6 +89,14 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
             "
             (retry)="search(meta()?.page ?? 1)"
           />
+
+          @if (!loading() && !error() && donors().length === 0 && (currentLocation.upazilaId || currentLocation.districtId || currentLocation.divisionId)) {
+            <div class="empty-expand">
+              <button type="button" class="btn btn-navy btn-sm" (click)="locCascade.selectAllBangladesh()">
+                {{ i18n.locale() === 'bn' ? 'সমগ্র বাংলাদেশে খুঁজুন' : 'Search Across All Bangladesh' }}
+              </button>
+            </div>
+          }
 
           @if (donors().length > 0) {
             <div class="grid grid-3">
@@ -178,6 +187,11 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
       .donor-btn {
         margin-top: auto;
       }
+      .empty-expand {
+        display: flex;
+        justify-content: center;
+        margin-top: 12px;
+      }
       .pagination-bar {
         display: flex;
         align-items: center;
@@ -199,6 +213,8 @@ export class FindDonorsComponent implements OnInit {
   readonly meta = signal<PaginationMeta | null>(null);
   readonly loading = signal(true);
   readonly error = signal('');
+
+  @ViewChild('locCascade') locCascade!: LocationCascadeComponent;
 
   bloodGroupId = '';
   availabilityStatus = 'AVAILABLE';

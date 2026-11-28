@@ -195,7 +195,7 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
           </div>
           <div class="card section-pink">
             <img
-              src="/images/donor-community.svg"
+              src="/images/donor-community.jpg"
               width="480"
               height="300"
               alt="নুরনগর ব্লাড ব্যাংক স্বেচ্ছাসেবী রক্তদাতা দল"
@@ -260,7 +260,7 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
             @for (camp of data()!.campaigns; track camp.id) {
               <article class="card">
                 <img
-                  [src]="camp.imageUrl || '/images/campaign-rural-camp.svg'"
+                  [src]="camp.imageUrl || '/images/campaign-rural-camp.jpg'"
                   width="480"
                   height="270"
                   [alt]="i18n.pick(camp.titleBn, camp.titleEn)"
@@ -386,16 +386,17 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
       }
       .hero-img {
         width: 100%;
-        height: 260px;
+        height: 270px;
         object-fit: cover;
-        object-position: right center;
+        object-position: center 25%;
         border-radius: 12px;
       }
       .section-img,
       .camp-img {
         width: 100%;
-        height: 170px;
+        height: 200px;
         object-fit: cover;
+        object-position: center 25%;
         border-radius: 10px;
         margin-bottom: 12px;
       }

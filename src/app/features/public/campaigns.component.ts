@@ -39,7 +39,7 @@ import { StateFeedbackComponent } from '../../shared/components/state-feedback.c
             @for (c of campaigns(); track c.id) {
               <article class="card">
                 <img
-                  [src]="c.imageUrl || '/images/campaign-rural-camp.svg'"
+                  [src]="c.imageUrl || '/images/campaign-rural-camp.jpg'"
                   width="640"
                   height="360"
                   [alt]="i18n.pick(c.titleBn, c.titleEn)"

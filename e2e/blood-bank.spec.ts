@@ -17,6 +17,11 @@ test.describe('Nurnagar Blood Bank E2E & Mobile Responsive Flows', () => {
     await expect(page.locator('h1')).toContainText('এক ফোঁটা রক্ত, বাঁচাতে পারে একটি জীবন।');
 
     if (isMobile) {
+      const topBarBox = await page.locator('.top-bar').boundingBox();
+      const headerBox = await page.locator('.site-header').boundingBox();
+      expect(topBarBox?.height).toBeLessThanOrEqual(48);
+      expect(headerBox?.height).toBeLessThanOrEqual(72);
+
       const bottomNav = page.locator('.mobile-bottom-nav');
       await expect(bottomNav).toBeVisible();
       const box = await bottomNav.locator('a').first().boundingBox();

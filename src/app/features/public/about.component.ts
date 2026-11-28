@@ -17,7 +17,7 @@ import { StateFeedbackComponent } from '../../shared/components/state-feedback.c
         @if (content(); as c) {
           <div class="card">
             <img
-              src="/images/donor-community.svg"
+              src="/images/donor-community.jpg"
               width="800"
               height="500"
               alt="নুরনগর ব্লাড ব্যাংক কমিউনিটি"

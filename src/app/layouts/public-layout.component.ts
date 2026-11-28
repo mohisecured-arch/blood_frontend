@@ -13,7 +13,8 @@ import { BrandLogoComponent } from '../shared/components/brand-logo.component';
       <!-- Top Location / Quick Utility Bar -->
       <div class="top-bar">
         <div class="container top-bar-inner">
-          <span class="top-loc">{{ i18n.t('topLocationBar') }}</span>
+          <span class="top-loc top-loc-full">{{ i18n.t('topLocationBar') }}</span>
+          <span class="top-loc top-loc-short">{{ i18n.t('topLocationShort') }}</span>
           <div class="top-actions">
             <a routerLink="/donor/login" class="top-link">
               {{ auth.isDonor() ? i18n.t('navDonorPortal') : i18n.t('navDonorPortal') }}
@@ -47,7 +48,7 @@ import { BrandLogoComponent } from '../shared/components/brand-logo.component';
           </nav>
 
           <div class="header-cta">
-            <a routerLink="/request-blood" class="btn btn-primary btn-sm">
+            <a routerLink="/request-blood" class="btn btn-primary btn-sm header-emergency-btn">
               {{ i18n.t('emergencyRequestBtn') }}
             </a>
             <button
@@ -57,15 +58,19 @@ import { BrandLogoComponent } from '../shared/components/brand-logo.component';
               [attr.aria-expanded]="mobileMenuOpen()"
               aria-label="Toggle menu"
             >
-              ☰
+              {{ mobileMenuOpen() ? '✕' : '☰' }}
             </button>
           </div>
         </div>
 
         @if (mobileMenuOpen()) {
           <nav class="mobile-drawer container" aria-label="Mobile menu">
-            <a routerLink="/blood-donation-guide" (click)="mobileMenuOpen.set(false)">{{ i18n.t('navGuide') }}</a>
+            <a routerLink="/request-blood" class="drawer-urgent" (click)="mobileMenuOpen.set(false)">✚ {{ i18n.t('emergencyRequestBtn') }}</a>
+            <a routerLink="/find-donors" (click)="mobileMenuOpen.set(false)">{{ i18n.t('navFindDonors') }}</a>
+            <a routerLink="/blood-requests" (click)="mobileMenuOpen.set(false)">{{ i18n.t('navRequests') }}</a>
+            <a routerLink="/register-donor" (click)="mobileMenuOpen.set(false)">{{ i18n.t('navRegister') }}</a>
             <a routerLink="/campaigns" (click)="mobileMenuOpen.set(false)">{{ i18n.t('navCampaigns') }}</a>
+            <a routerLink="/blood-donation-guide" (click)="mobileMenuOpen.set(false)">{{ i18n.t('navGuide') }}</a>
             <a routerLink="/about" (click)="mobileMenuOpen.set(false)">{{ i18n.t('navAbout') }}</a>
             <a routerLink="/faq" (click)="mobileMenuOpen.set(false)">{{ i18n.t('navFaq') }}</a>
             <a routerLink="/contact" (click)="mobileMenuOpen.set(false)">{{ i18n.t('navContact') }}</a>
@@ -147,35 +152,51 @@ import { BrandLogoComponent } from '../shared/components/brand-logo.component';
       .top-bar {
         background: var(--nbb-navy);
         color: #FFFFFF;
-        font-size: 0.85rem;
-        padding-block: 6px;
+        font-size: 0.78rem;
+        padding-block: 5px;
       }
       .top-bar-inner {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 8px;
-        flex-wrap: wrap;
+        flex-wrap: nowrap;
+      }
+      .top-loc {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        color: #CBD5E1;
+      }
+      .top-loc-full {
+        display: none;
+      }
+      .top-loc-short {
+        display: inline;
       }
       .top-actions {
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: 8px;
+        flex-shrink: 0;
       }
       .top-link {
         color: #E2E8F0;
         font-weight: 600;
-        padding: 4px 8px;
+        padding: 4px 6px;
+        white-space: nowrap;
       }
       .lang-switch {
-        min-height: 36px;
-        padding: 4px 12px;
-        border-radius: 8px;
+        min-height: 30px;
+        padding: 2px 10px;
+        border-radius: 7px;
         border: 1px solid rgba(255, 255, 255, 0.35);
         background: rgba(255, 255, 255, 0.12);
         color: #FFFFFF;
+        font-size: 0.78rem;
         font-weight: 700;
         cursor: pointer;
+        white-space: nowrap;
       }
       .site-header {
         position: sticky;
@@ -189,8 +210,29 @@ import { BrandLogoComponent } from '../shared/components/brand-logo.component';
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 12px;
-        min-height: 68px;
+        gap: 10px;
+        min-height: 60px;
+      }
+      .logo-link {
+        min-width: 0;
+      }
+      .header-emergency-btn {
+        display: none;
+      }
+      @media (min-width: 640px) {
+        .top-bar {
+          font-size: 0.85rem;
+          padding-block: 6px;
+        }
+        .top-loc-full {
+          display: inline;
+        }
+        .top-loc-short {
+          display: none;
+        }
+        .header-inner {
+          min-height: 68px;
+        }
       }
       .desktop-nav {
         display: none;
@@ -231,6 +273,9 @@ import { BrandLogoComponent } from '../shared/components/brand-logo.component';
         font-weight: 700;
         color: var(--nbb-navy);
         border-bottom: 1px solid #F1F5F9;
+      }
+      .mobile-drawer a.drawer-urgent {
+        color: var(--nbb-primary);
       }
       .site-footer {
         background: #0F1E38;
@@ -324,6 +369,9 @@ import { BrandLogoComponent } from '../shared/components/brand-logo.component';
       @media (min-width: 900px) {
         .desktop-nav {
           display: flex;
+        }
+        .header-emergency-btn {
+          display: inline-flex;
         }
         .menu-toggle,
         .mobile-drawer,
