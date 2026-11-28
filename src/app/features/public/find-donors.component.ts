@@ -103,7 +103,12 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
               @for (donor of donors(); track donor.id) {
                 <article class="card donor-card">
                   <div class="donor-top">
-                    <span class="blood-badge">{{ donor.bloodGroup.code }}</span>
+                    <div class="donor-identity">
+                      @if (donor.photoUrl) {
+                        <img [src]="donor.photoUrl" [alt]="donor.displayName" class="donor-avatar" />
+                      }
+                      <span class="blood-badge">{{ donor.bloodGroup.code }}</span>
+                    </div>
                     <app-status-badge [status]="donor.availabilityStatus" />
                   </div>
                   <h2 class="donor-name">{{ donor.displayName }}</h2>
@@ -163,6 +168,18 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
         display: flex;
         align-items: center;
         justify-content: space-between;
+      }
+      .donor-identity {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .donor-avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid var(--nbb-border);
       }
       .donor-name {
         margin: 4px 0 0;

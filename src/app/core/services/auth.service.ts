@@ -70,6 +70,19 @@ export class AuthService {
     }
   }
 
+  updateSessionUser(patch: Partial<AuthSessionUser>): void {
+    const cur = this.sessionSignal();
+    if (!cur) return;
+    const next: StoredSession = {
+      ...cur,
+      user: { ...cur.user, ...patch },
+    };
+    this.sessionSignal.set(next);
+    if (isPlatformBrowser(this.platformId)) {
+      sessionStorage.setItem(TOKEN_STORAGE_KEY, JSON.stringify(next));
+    }
+  }
+
   hasAnyRole(roles: RoleName[]): boolean {
     const userRoles = this.sessionSignal()?.user.roles ?? [];
     return roles.some((r) => userRoles.includes(r));

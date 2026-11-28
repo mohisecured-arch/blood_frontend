@@ -72,6 +72,7 @@ export interface PublicStatistics {
 export interface PublicDonorSummary {
   id: string;
   displayName: string;
+  photoUrl?: string | null;
   bloodGroup: BloodGroup;
   availabilityStatus: DonorAvailabilityStatus;
   lastDonationDate: string | null;
@@ -179,6 +180,8 @@ export interface AuthSessionUser {
   id: string;
   displayName: string;
   email: string | null;
+  phoneE164?: string | null;
+  photoUrl?: string | null;
   preferredLocale: string;
   roles: RoleName[];
   donorId?: string | null;

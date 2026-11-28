@@ -74,6 +74,12 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
                   {{ i18n.locale() === 'bn' ? 'প্রয়োজন:' : 'Needed:' }} {{ req.unitsNeeded }} ·
                   {{ req.requiredAt | dhakaDate }}
                 </p>
+                @if (req.contactActions.phoneNumber) {
+                  <p class="req-phone">
+                    📞 <a [href]="req.contactActions.telUrl">{{ req.contactActions.phoneNumber }}</a>
+                    · {{ req.contactPersonName }}
+                  </p>
+                }
                 <a [routerLink]="['/blood-requests', req.id]" class="btn btn-navy btn-sm">
                   {{ i18n.locale() === 'bn' ? 'বিস্তারিত দেখুন' : 'View Details' }}
                 </a>

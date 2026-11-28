@@ -24,6 +24,9 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
         @if (donor(); as d) {
           <div class="card detail-card">
             <div class="detail-header">
+              @if (d.photoUrl) {
+                <img [src]="d.photoUrl" [alt]="d.displayName" class="detail-avatar" />
+              }
               <span class="blood-badge">{{ d.bloodGroup.code }}</span>
               <div>
                 <h1 class="section-title">{{ d.displayName }}</h1>
@@ -103,6 +106,13 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
         align-items: center;
         gap: 14px;
         margin-bottom: 20px;
+      }
+      .detail-avatar {
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid var(--nbb-border);
       }
       .detail-grid {
         display: grid;

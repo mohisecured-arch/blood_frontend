@@ -13,13 +13,14 @@ import {
   LocationCascadeComponent,
   LocationSelection,
 } from '../../shared/components/location-cascade.component';
+import { PhotoPickerComponent } from '../../shared/components/photo-picker.component';
 
 const BD_PHONE_PATTERN = /^(\+?880|0)1[3-9]\d{8}$/;
 
 @Component({
   selector: 'app-register-donor',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, LocationCascadeComponent],
+  imports: [ReactiveFormsModule, RouterLink, LocationCascadeComponent, PhotoPickerComponent],
   template: `
     <section class="section">
       <div class="container form-container">
@@ -153,6 +154,13 @@ const BD_PHONE_PATTERN = /^(\+?880|0)1[3-9]\d{8}$/;
               <input id="reg-addr" class="form-control" formControlName="addressLine" />
             </div>
 
+            <div class="form-group">
+              <label class="form-label">
+                {{ i18n.locale() === 'bn' ? 'প্রোফাইল ছবি (ঐচ্ছিক)' : 'Profile Photo (Optional)' }}
+              </label>
+              <app-photo-picker [value]="photoUrl" (valueChange)="photoUrl = $event" />
+            </div>
+
             <div class="consent-panel">
               <h3>{{ i18n.locale() === 'bn' ? 'গোপনীয়তা ও যোগাযোগ সম্মতি' : 'Privacy & Contact Consent' }}</h3>
               <label class="checkbox-row">
@@ -247,6 +255,7 @@ export class RegisterDonorComponent implements OnInit {
   readonly submitting = signal(false);
   readonly errorMsg = signal('');
   readonly successResult = signal<{ id: string } | null>(null);
+  photoUrl = '';
 
   location: LocationSelection = {
     divisionId: '',
@@ -323,6 +332,7 @@ export class RegisterDonorComponent implements OnInit {
         localArea: v.localArea || undefined,
         addressLine: v.addressLine,
         lastDonationDate: v.lastDonationDate || undefined,
+        photoUrl: this.photoUrl || undefined,
         sharePhonePublicly: v.sharePhonePublicly,
         shareWhatsappPublicly: v.shareWhatsappPublicly,
         allowEmergencyNotifications: v.allowEmergencyNotifications,

@@ -1,14 +1,25 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { I18nService } from '../../core/i18n/i18n.service';
+import { BloodGroup } from '../../core/models/api.models';
 import { ApiService } from '../../core/services/api.service';
 import { AuthService } from '../../core/services/auth.service';
+import {
+  LocationCascadeComponent,
+  LocationSelection,
+} from '../../shared/components/location-cascade.component';
+import { PhotoPickerComponent } from '../../shared/components/photo-picker.component';
 import { StateFeedbackComponent } from '../../shared/components/state-feedback.component';
 
 @Component({
   selector: 'app-donor-profile',
   standalone: true,
-  imports: [ReactiveFormsModule, StateFeedbackComponent],
+  imports: [
+    ReactiveFormsModule,
+    StateFeedbackComponent,
+    PhotoPickerComponent,
+    LocationCascadeComponent,
+  ],
   template: `
     <app-state-feedback [loading]="loading()" [error]="error()" (retry)="load()" />
 
@@ -23,17 +34,67 @@ import { StateFeedbackComponent } from '../../shared/components/state-feedback.c
               {{ i18n.locale() === 'bn' ? 'প্রোফাইল সংরক্ষিত হয়েছে।' : 'Profile updated.' }}
             </div>
           }
+
           <div class="form-group">
-            <label class="form-label" for="dp-name">{{ i18n.locale() === 'bn' ? 'পূর্ণ নাম' : 'Full Name' }}</label>
-            <input id="dp-name" class="form-control" formControlName="fullName" />
+            <label class="form-label">
+              {{ i18n.locale() === 'bn' ? 'প্রোফাইল ছবি (ঐচ্ছিক)' : 'Profile Photo (Optional)' }}
+            </label>
+            <app-photo-picker [value]="photoUrl" (valueChange)="photoUrl = $event" />
           </div>
-          <div class="form-group">
-            <label class="form-label" for="dp-disp">{{ i18n.locale() === 'bn' ? 'প্রদর্শিত নাম' : 'Display Name' }}</label>
-            <input id="dp-disp" class="form-control" formControlName="displayName" />
+
+          <div class="grid grid-2">
+            <div class="form-group">
+              <label class="form-label" for="dp-name">{{ i18n.locale() === 'bn' ? 'পূর্ণ নাম' : 'Full Name' }}</label>
+              <input id="dp-name" class="form-control" formControlName="fullName" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="dp-disp">{{ i18n.locale() === 'bn' ? 'প্রদর্শিত নাম' : 'Display Name' }}</label>
+              <input id="dp-disp" class="form-control" formControlName="displayName" />
+            </div>
           </div>
+
+          <div class="grid grid-2">
+            <div class="form-group">
+              <label class="form-label" for="dp-bg">{{ i18n.t('bloodGroup') }}</label>
+              <select id="dp-bg" class="form-control" formControlName="bloodGroupId">
+                @for (bg of bloodGroups(); track bg.id) {
+                  <option [value]="bg.id">{{ bg.code }} — {{ i18n.pick(bg.nameBn, bg.nameEn) }}</option>
+                }
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="dp-gender">{{ i18n.locale() === 'bn' ? 'লিঙ্গ' : 'Gender' }}</label>
+              <select id="dp-gender" class="form-control" formControlName="gender">
+                <option value="">{{ i18n.locale() === 'bn' ? 'নির্বাচন করুন' : 'Select' }}</option>
+                <option value="MALE">{{ i18n.locale() === 'bn' ? 'পুরুষ' : 'Male' }}</option>
+                <option value="FEMALE">{{ i18n.locale() === 'bn' ? 'নারী' : 'Female' }}</option>
+                <option value="OTHER">{{ i18n.locale() === 'bn' ? 'অন্যান্য' : 'Other' }}</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-2">
+            <div class="form-group">
+              <label class="form-label" for="dp-wa">WhatsApp</label>
+              <input id="dp-wa" class="form-control" formControlName="whatsappNumber" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="dp-last-don">{{ i18n.locale() === 'bn' ? 'সর্বশেষ রক্তদানের তারিখ' : 'Last Donation Date' }}</label>
+              <input id="dp-last-don" class="form-control" type="date" formControlName="lastDonationDate" />
+            </div>
+          </div>
+
+          <app-location-cascade
+            idPrefix="dp-loc"
+            [showUnion]="true"
+            [defaultToShyamnagar]="false"
+            [initialSelection]="initialLocation"
+            (selectionChange)="onLocationChange($event)"
+          />
+
           <div class="form-group">
-            <label class="form-label" for="dp-wa">WhatsApp</label>
-            <input id="dp-wa" class="form-control" formControlName="whatsappNumber" />
+            <label class="form-label" for="dp-area">{{ i18n.locale() === 'bn' ? 'স্থানীয় এলাকা / গ্রাম' : 'Local Area / Village' }}</label>
+            <input id="dp-area" class="form-control" formControlName="localArea" />
           </div>
           <div class="form-group">
             <label class="form-label" for="dp-addr">{{ i18n.locale() === 'bn' ? 'ঠিকানা' : 'Address' }}</label>
@@ -43,8 +104,8 @@ import { StateFeedbackComponent } from '../../shared/components/state-feedback.c
             <label class="form-label" for="dp-note">{{ i18n.locale() === 'bn' ? 'সংশোধন নোট (যদি থাকে)' : 'Correction Request Note' }}</label>
             <input id="dp-note" class="form-control" formControlName="correctionNote" />
           </div>
-          <button type="submit" class="btn btn-primary">
-            {{ i18n.locale() === 'bn' ? 'তথ্য সংরক্ষণ করুন' : 'Save Profile' }}
+          <button type="submit" class="btn btn-primary" [disabled]="saving()">
+            {{ saving() ? i18n.t('loading') : (i18n.locale() === 'bn' ? 'তথ্য সংরক্ষণ করুন' : 'Save Profile') }}
           </button>
         </form>
 
@@ -104,14 +165,29 @@ export class DonorProfileComponent implements OnInit {
   readonly i18n = inject(I18nService);
 
   readonly loading = signal(true);
+  readonly saving = signal(false);
   readonly error = signal('');
   readonly profileSaved = signal(false);
   readonly consentSaved = signal(false);
+  readonly bloodGroups = signal<BloodGroup[]>([]);
+
+  photoUrl = '';
+  initialLocation: Partial<LocationSelection> = {};
+  currentLocation: LocationSelection = {
+    divisionId: '',
+    districtId: '',
+    upazilaId: '',
+    unionId: '',
+  };
 
   readonly profileForm = this.fb.nonNullable.group({
     fullName: ['', Validators.required],
     displayName: ['', Validators.required],
+    bloodGroupId: [''],
+    gender: [''],
     whatsappNumber: [''],
+    lastDonationDate: [''],
+    localArea: [''],
     addressLine: ['', Validators.required],
     correctionNote: [''],
   });
@@ -123,17 +199,41 @@ export class DonorProfileComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    this.api.get<BloodGroup[]>('/blood-groups').subscribe({
+      next: (groups) => this.bloodGroups.set(groups),
+    });
     this.load();
+  }
+
+  onLocationChange(sel: LocationSelection): void {
+    this.currentLocation = sel;
   }
 
   load(): void {
     this.loading.set(true);
     this.api.get<any>('/donor/profile').subscribe({
       next: (p) => {
+        this.photoUrl = p.photoUrl ?? '';
+        this.initialLocation = {
+          divisionId: p.divisionId,
+          districtId: p.districtId,
+          upazilaId: p.upazilaId,
+          unionId: p.unionId ?? '',
+        };
+        this.currentLocation = {
+          divisionId: p.divisionId ?? '',
+          districtId: p.districtId ?? '',
+          upazilaId: p.upazilaId ?? '',
+          unionId: p.unionId ?? '',
+        };
         this.profileForm.patchValue({
           fullName: p.fullName,
           displayName: p.displayName,
+          bloodGroupId: p.bloodGroupId,
+          gender: p.gender ?? '',
           whatsappNumber: p.whatsappE164 ?? '',
+          lastDonationDate: p.lastDonationDate ? String(p.lastDonationDate).slice(0, 10) : '',
+          localArea: p.localArea ?? '',
           addressLine: p.addressLine,
           correctionNote: p.pendingCorrectionNote ?? '',
         });
@@ -155,10 +255,35 @@ export class DonorProfileComponent implements OnInit {
 
   saveProfile(): void {
     this.profileSaved.set(false);
-    this.api.put('/donor/profile', this.profileForm.getRawValue()).subscribe({
-      next: () => this.profileSaved.set(true),
-      error: (err) => this.error.set(err?.error?.message || this.i18n.t('errorGeneric')),
-    });
+    this.saving.set(true);
+    const v = this.profileForm.getRawValue();
+    this.api
+      .put('/donor/profile', {
+        fullName: v.fullName,
+        displayName: v.displayName,
+        bloodGroupId: v.bloodGroupId || undefined,
+        gender: v.gender || undefined,
+        whatsappNumber: v.whatsappNumber,
+        lastDonationDate: v.lastDonationDate || undefined,
+        divisionId: this.currentLocation.divisionId || undefined,
+        districtId: this.currentLocation.districtId || undefined,
+        upazilaId: this.currentLocation.upazilaId || undefined,
+        unionId: this.currentLocation.unionId || undefined,
+        localArea: v.localArea,
+        addressLine: v.addressLine,
+        correctionNote: v.correctionNote,
+        photoUrl: this.photoUrl,
+      })
+      .subscribe({
+        next: () => {
+          this.profileSaved.set(true);
+          this.saving.set(false);
+        },
+        error: (err) => {
+          this.error.set(err?.error?.message || this.i18n.t('errorGeneric'));
+          this.saving.set(false);
+        },
+      });
   }
 
   saveConsents(): void {

@@ -72,9 +72,25 @@ const BD_PHONE_PATTERN = /^(\+?880|0)1[3-9]\d{8}$/;
             <div class="grid grid-2">
               <div class="form-group">
                 <label class="form-label" for="rb-phone">
-                  {{ i18n.locale() === 'bn' ? 'যোগাযোগের মোবাইল নম্বর *' : 'Contact Mobile Number *' }}
+                  {{ i18n.locale() === 'bn' ? 'রোগী / যোগাযোগের মোবাইল নম্বর *' : 'Patient / Contact Mobile Number *' }}
                 </label>
                 <input id="rb-phone" class="form-control" type="tel" formControlName="contactPhone" placeholder="017XXXXXXXX" />
+                @if (form.controls.contactPhone.touched && form.controls.contactPhone.invalid) {
+                  <span class="form-error">
+                    {{
+                      i18n.locale() === 'bn'
+                        ? 'সঠিক বাংলাদেশি মোবাইল নম্বর দেওয়া বাধ্যতামূলক (যেমন: 017XXXXXXXX)'
+                        : 'A valid mandatory Bangladesh mobile number is required'
+                    }}
+                  </span>
+                }
+                <span class="form-hint">
+                  {{
+                    i18n.locale() === 'bn'
+                      ? 'জরুরি রক্তদাতাদের দ্রুত যোগাযোগের জন্য এই নম্বরটি প্রকাশিত আবেদনে সবার জন্য দৃশ্যমান থাকবে।'
+                      : 'This mandatory contact number will be visible publicly so donors can reach out immediately.'
+                  }}
+                </span>
               </div>
 
               <div class="form-group">
@@ -152,18 +168,8 @@ const BD_PHONE_PATTERN = /^(\+?880|0)1[3-9]\d{8}$/;
                 <span>
                   {{
                     i18n.locale() === 'bn'
-                      ? 'যাচাইয়ের পর রক্তের আবেদনটি জনসাধারণের জন্য প্রকাশ করতে সম্মতি দিচ্ছি।'
-                      : 'I consent to publishing this verified blood request publicly.'
-                  }}
-                </span>
-              </label>
-              <label class="checkbox-row">
-                <input type="checkbox" formControlName="contactSharingConsent" />
-                <span>
-                  {{
-                    i18n.locale() === 'bn'
-                      ? 'রক্তদাতাদের সুবিধার্থে প্রকাশিত আবেদনে যোগাযোগ নম্বর দেখাতে সম্মতি দিচ্ছি।'
-                      : 'I consent to sharing the contact number on the published request so donors can reach out.'
+                      ? 'যাচাইয়ের পর রক্তের আবেদন ও যোগাযোগ নম্বর জনসাধারণের জন্য প্রকাশ করতে সম্মতি দিচ্ছি।'
+                      : 'I consent to publishing this verified blood request and contact number publicly.'
                   }}
                 </span>
               </label>

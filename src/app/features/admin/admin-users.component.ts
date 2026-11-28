@@ -1,14 +1,21 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { DhakaDatePipe } from '../../core/pipes/dhaka-date.pipe';
 import { ApiService } from '../../core/services/api.service';
+import { PhotoPickerComponent } from '../../shared/components/photo-picker.component';
 import { StateFeedbackComponent } from '../../shared/components/state-feedback.component';
 
 @Component({
   selector: 'app-admin-users',
   standalone: true,
-  imports: [ReactiveFormsModule, StateFeedbackComponent, DhakaDatePipe],
+  imports: [
+    FormsModule,
+    ReactiveFormsModule,
+    StateFeedbackComponent,
+    DhakaDatePipe,
+    PhotoPickerComponent,
+  ],
   template: `
     <h1 class="section-title">{{ i18n.locale() === 'bn' ? 'অ্যাডমিন ব্যবহারকারী ব্যবস্থাপনা' : 'Admin User Management' }}</h1>
 
@@ -42,16 +49,66 @@ import { StateFeedbackComponent } from '../../shared/components/state-feedback.c
 
       <div class="card">
         <h2>Admin Accounts</h2>
+        @if (editSaved()) { <div class="alert alert-success">Admin information updated.</div> }
         <app-state-feedback [loading]="loading()" [error]="error()" (retry)="load()" />
         @for (u of users(); track u.id) {
           <div class="user-row">
-            <div>
-              <strong>{{ u.displayName }}</strong> ({{ u.roles?.join(', ') }})
-              <div class="form-hint">{{ u.email }} · Last login: {{ u.lastLoginAt | dhakaDate }}</div>
+            <div class="user-meta">
+              @if (u.photoUrl) {
+                <img [src]="u.photoUrl" [alt]="u.displayName" class="user-avatar" />
+              }
+              <div>
+                <strong>{{ u.displayName }}</strong> ({{ u.roles?.join(', ') }})
+                <div class="form-hint">{{ u.email }} · Last login: {{ u.lastLoginAt | dhakaDate }}</div>
+              </div>
             </div>
-            <button type="button" class="btn btn-outline btn-sm" (click)="toggleActive(u)">
-              {{ u.isActive ? 'Deactivate' : 'Activate' }}
-            </button>
+            <div class="user-actions">
+              <button type="button" class="btn btn-soft btn-sm" (click)="startEdit(u)">Edit</button>
+              <button type="button" class="btn btn-outline btn-sm" (click)="toggleActive(u)">
+                {{ u.isActive ? 'Deactivate' : 'Activate' }}
+              </button>
+            </div>
+          </div>
+        }
+
+        @if (editingUser(); as eu) {
+          <div class="edit-box">
+            <h3>Edit Admin: {{ eu.displayName }}</h3>
+            <div class="form-group">
+              <label class="form-label">Photo (Optional)</label>
+              <app-photo-picker [value]="editDraft.photoUrl" (valueChange)="editDraft.photoUrl = $event" />
+            </div>
+            <div class="grid grid-2">
+              <div class="form-group">
+                <label class="form-label" for="eu-name">Display Name</label>
+                <input id="eu-name" class="form-control" [(ngModel)]="editDraft.displayName" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="eu-email">Email</label>
+                <input id="eu-email" type="email" class="form-control" [(ngModel)]="editDraft.email" />
+              </div>
+            </div>
+            <div class="grid grid-2">
+              <div class="form-group">
+                <label class="form-label" for="eu-phone">Phone (Optional)</label>
+                <input id="eu-phone" class="form-control" [(ngModel)]="editDraft.phone" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="eu-role">Role</label>
+                <select id="eu-role" class="form-control" [(ngModel)]="editDraft.role">
+                  <option value="ADMIN">ADMIN</option>
+                  <option value="SUPER_ADMIN">SUPER_ADMIN</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="eu-pass">Reset Password (Optional, min 10 chars)</label>
+              <input id="eu-pass" type="password" class="form-control" [(ngModel)]="editDraft.password" />
+            </div>
+            <div class="user-actions">
+              <button type="button" class="btn btn-primary btn-sm" (click)="saveEdit()">Save Changes</button>
+              <button type="button" class="btn btn-outline btn-sm" (click)="editingUser.set(null)">Cancel</button>
+            </div>
           </div>
         }
       </div>
@@ -63,9 +120,33 @@ import { StateFeedbackComponent } from '../../shared/components/state-feedback.c
         display: flex;
         justify-content: space-between;
         align-items: center;
+        flex-wrap: wrap;
         gap: 10px;
         padding-block: 10px;
         border-bottom: 1px solid var(--nbb-border);
+      }
+      .user-meta {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .user-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 1px solid var(--nbb-border);
+      }
+      .user-actions {
+        display: flex;
+        gap: 8px;
+      }
+      .edit-box {
+        margin-top: 16px;
+        padding: 14px;
+        border-radius: 12px;
+        background: var(--nbb-surface);
+        border: 1px solid var(--nbb-border);
       }
     `,
   ],
@@ -80,6 +161,17 @@ export class AdminUsersComponent implements OnInit {
   readonly error = signal('');
   readonly errorMsg = signal('');
   readonly saved = signal(false);
+  readonly editSaved = signal(false);
+  readonly editingUser = signal<any | null>(null);
+
+  editDraft = {
+    displayName: '',
+    email: '',
+    phone: '',
+    role: 'ADMIN',
+    photoUrl: '',
+    password: '',
+  };
 
   readonly form = this.fb.nonNullable.group({
     displayName: ['', Validators.required],
@@ -119,6 +211,42 @@ export class AdminUsersComponent implements OnInit {
       },
       error: (err) => this.errorMsg.set(err?.error?.message || this.i18n.t('errorGeneric')),
     });
+  }
+
+  startEdit(u: any): void {
+    this.editSaved.set(false);
+    this.editingUser.set(u);
+    this.editDraft = {
+      displayName: u.displayName ?? '',
+      email: u.email ?? '',
+      phone: u.phoneE164 ?? '',
+      role: u.roles?.[0] ?? 'ADMIN',
+      photoUrl: u.photoUrl ?? '',
+      password: '',
+    };
+  }
+
+  saveEdit(): void {
+    const target = this.editingUser();
+    if (!target) return;
+    this.errorMsg.set('');
+    this.api
+      .patch(`/admin/users/${target.id}`, {
+        displayName: this.editDraft.displayName,
+        email: this.editDraft.email,
+        phone: this.editDraft.phone,
+        role: this.editDraft.role,
+        photoUrl: this.editDraft.photoUrl,
+        password: this.editDraft.password || undefined,
+      })
+      .subscribe({
+        next: () => {
+          this.editSaved.set(true);
+          this.editingUser.set(null);
+          this.load();
+        },
+        error: (err) => this.errorMsg.set(err?.error?.message || this.i18n.t('errorGeneric')),
+      });
   }
 
   toggleActive(u: any): void {
