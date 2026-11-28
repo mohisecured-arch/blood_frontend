@@ -4,11 +4,12 @@ import { DhakaDatePipe } from '../../core/pipes/dhaka-date.pipe';
 import { ApiService } from '../../core/services/api.service';
 import { StateFeedbackComponent } from '../../shared/components/state-feedback.component';
 import { StatusBadgeComponent } from '../../shared/components/status-badge.component';
+import { DonorAvatarComponent } from '../../shared/components/donor-avatar.component';
 
 @Component({
   selector: 'app-donor-recipients',
   standalone: true,
-  imports: [StateFeedbackComponent, StatusBadgeComponent, DhakaDatePipe],
+  imports: [StateFeedbackComponent, StatusBadgeComponent, DonorAvatarComponent, DhakaDatePipe],
   template: `
     <h1 class="section-title">
       {{ i18n.locale() === 'bn' ? 'যারা আপনার রক্ত গ্রহণ করেছেন' : 'People Who Received Blood From You' }}
@@ -25,7 +26,7 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
 
     @if (data(); as res) {
       <div class="card" style="margin-bottom:1.25rem; display:flex; gap:1rem; align-items:center; flex-wrap:wrap;">
-        <img [src]="res.donor.photoUrl" [alt]="res.donor.displayName" style="width:64px; height:64px; border-radius:999px; object-fit:cover;" />
+        <app-donor-avatar [src]="res.donor.photoUrl" [name]="res.donor.displayName || res.donor.fullName" [size]="64" />
         <div style="flex:1;">
           <h2 style="margin:0 0 0.25rem;">{{ res.donor.fullName }}</h2>
           <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">

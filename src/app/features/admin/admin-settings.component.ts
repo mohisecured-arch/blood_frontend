@@ -3,13 +3,13 @@ import { FormsModule } from '@angular/forms';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { ApiService } from '../../core/services/api.service';
 import { AuthService } from '../../core/services/auth.service';
-import { PhotoPickerComponent } from '../../shared/components/photo-picker.component';
+import { DonorAvatarComponent } from '../../shared/components/donor-avatar.component';
 import { StateFeedbackComponent } from '../../shared/components/state-feedback.component';
 
 @Component({
   selector: 'app-admin-settings',
   standalone: true,
-  imports: [FormsModule, StateFeedbackComponent, PhotoPickerComponent],
+  imports: [FormsModule, StateFeedbackComponent, DonorAvatarComponent],
   template: `
     <h1 class="section-title">{{ i18n.locale() === 'bn' ? 'সিস্টেম সেটিংস ও কন্টেন্ট' : 'System Settings & CMS' }}</h1>
     <app-state-feedback [loading]="loading()" [error]="error()" (retry)="load()" />
@@ -56,8 +56,11 @@ import { StateFeedbackComponent } from '../../shared/components/state-feedback.c
       <div class="card">
         <h2>{{ i18n.locale() === 'bn' ? 'আমার অ্যাডমিন প্রোফাইল সম্পাদনা' : 'My Admin Profile' }}</h2>
         <div class="form-group">
-          <label class="form-label">{{ i18n.locale() === 'bn' ? 'প্রোফাইল ছবি (ঐচ্ছিক)' : 'Profile Photo (Optional)' }}</label>
-          <app-photo-picker [value]="myProfile.photoUrl" (valueChange)="myProfile.photoUrl = $event" />
+          <label class="form-label" for="adm-me-photo">{{ i18n.locale() === 'bn' ? 'প্রোফাইল ছবি URL (ঐচ্ছিক)' : 'Profile Photo URL (Optional)' }}</label>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <app-donor-avatar [src]="myProfile.photoUrl" [name]="myProfile.displayName || 'Admin'" [size]="52" />
+            <input id="adm-me-photo" type="url" class="form-control" [(ngModel)]="myProfile.photoUrl" placeholder="https://..." />
+          </div>
         </div>
         <div class="grid grid-2">
           <div class="form-group">

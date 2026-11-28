@@ -4,12 +4,12 @@ import { I18nService } from '../../core/i18n/i18n.service';
 import { DhakaDatePipe } from '../../core/pipes/dhaka-date.pipe';
 import { ApiService } from '../../core/services/api.service';
 import { StateFeedbackComponent } from '../../shared/components/state-feedback.component';
-import { resolveDonorPhoto } from '../../shared/utils/donor-photo.util';
+import { DonorAvatarComponent } from '../../shared/components/donor-avatar.component';
 
 @Component({
   selector: 'app-admin-pending-donors',
   standalone: true,
-  imports: [RouterLink, StateFeedbackComponent, DhakaDatePipe],
+  imports: [RouterLink, StateFeedbackComponent, DonorAvatarComponent, DhakaDatePipe],
   template: `
     <h1 class="section-title">
       {{ i18n.locale() === 'bn' ? 'অপেক্ষমাণ রক্তদাতা অনুমোদন' : 'Pending Donor Approvals' }}
@@ -42,7 +42,7 @@ import { resolveDonorPhoto } from '../../shared/utils/donor-photo.util';
                 <td>{{ d.createdAt | dhakaDate }}</td>
                 <td>
                   <div class="donor-cell">
-                    <img [src]="donorPhoto(d)" [alt]="d.displayName || d.fullName" class="tbl-avatar" />
+                    <app-donor-avatar [src]="d.photoUrl" [name]="d.displayName || d.fullName" [size]="36" />
                     <strong>{{ d.fullName }}</strong>
                   </div>
                 </td>
@@ -113,7 +113,7 @@ export class AdminPendingDonorsComponent implements OnInit {
     });
   }
 
-  donorPhoto(d: any): string {
-    return resolveDonorPhoto(d);
+  donorPhoto(d: any): string | null {
+    return d?.photoUrl ?? null;
   }
 }

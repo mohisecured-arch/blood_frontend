@@ -7,12 +7,12 @@ import { ApiService } from '../../core/services/api.service';
 import { SeoService } from '../../core/services/seo.service';
 import { StateFeedbackComponent } from '../../shared/components/state-feedback.component';
 import { StatusBadgeComponent } from '../../shared/components/status-badge.component';
-import { resolveDonorPhoto } from '../../shared/utils/donor-photo.util';
+import { DonorAvatarComponent } from '../../shared/components/donor-avatar.component';
 
 @Component({
   selector: 'app-donor-detail',
   standalone: true,
-  imports: [RouterLink, StatusBadgeComponent, StateFeedbackComponent, DhakaDatePipe],
+  imports: [RouterLink, StatusBadgeComponent, StateFeedbackComponent, DonorAvatarComponent, DhakaDatePipe],
   template: `
     <section class="section">
       <div class="container">
@@ -25,7 +25,7 @@ import { resolveDonorPhoto } from '../../shared/utils/donor-photo.util';
         @if (donor(); as d) {
           <div class="card detail-card">
             <div class="detail-header">
-              <img [src]="donorPhoto(d)" [alt]="d.displayName" class="detail-avatar" />
+              <app-donor-avatar [src]="d.photoUrl" [name]="d.displayName" [size]="72" />
               <span class="blood-badge">{{ d.bloodGroup.code }}</span>
               <div>
                 <h1 class="section-title">{{ d.displayName }}</h1>
@@ -151,10 +151,6 @@ export class DonorDetailComponent implements OnInit {
 
   ngOnInit(): void {
     this.load();
-  }
-
-  donorPhoto(d: PublicDonorDetail): string {
-    return resolveDonorPhoto(d);
   }
 
   load(): void {

@@ -5,11 +5,12 @@ import { I18nService } from '../../core/i18n/i18n.service';
 import { DhakaDatePipe } from '../../core/pipes/dhaka-date.pipe';
 import { ApiService } from '../../core/services/api.service';
 import { StatusBadgeComponent } from '../../shared/components/status-badge.component';
+import { DonorAvatarComponent } from '../../shared/components/donor-avatar.component';
 
 @Component({
   selector: 'app-track-request',
   standalone: true,
-  imports: [FormsModule, RouterLink, StatusBadgeComponent, DhakaDatePipe],
+  imports: [FormsModule, RouterLink, StatusBadgeComponent, DonorAvatarComponent, DhakaDatePipe],
   template: `
     <div class="container" style="padding: 2rem 1rem; max-width: 960px;">
       <h1 class="section-title">
@@ -263,11 +264,7 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
             <div class="grid grid-2" style="gap: 1rem;">
               @for (d of res.assignedDonors; track d.id) {
                 <div style="display:flex; gap: 0.9rem; align-items: start; padding: 0.75rem; border: 1px solid var(--nbb-border); border-radius: 10px;">
-                  <img
-                    [src]="d.photoUrl"
-                    [alt]="d.displayName"
-                    style="width: 56px; height: 56px; border-radius: 999px; object-fit: cover;"
-                  />
+                  <app-donor-avatar [src]="d.photoUrl" [name]="d.displayName" [size]="56" />
                   <div style="flex:1;">
                     <div style="display:flex; gap: 0.4rem; flex-wrap: wrap; align-items: center;">
                       <strong>{{ d.displayName }}</strong>

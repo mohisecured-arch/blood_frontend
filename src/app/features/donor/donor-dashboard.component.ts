@@ -5,11 +5,12 @@ import { DhakaDatePipe } from '../../core/pipes/dhaka-date.pipe';
 import { ApiService } from '../../core/services/api.service';
 import { StateFeedbackComponent } from '../../shared/components/state-feedback.component';
 import { StatusBadgeComponent } from '../../shared/components/status-badge.component';
+import { DonorAvatarComponent } from '../../shared/components/donor-avatar.component';
 
 @Component({
   selector: 'app-donor-dashboard',
   standalone: true,
-  imports: [RouterLink, StateFeedbackComponent, StatusBadgeComponent, DhakaDatePipe],
+  imports: [RouterLink, StateFeedbackComponent, StatusBadgeComponent, DonorAvatarComponent, DhakaDatePipe],
   template: `
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1rem;">
       <h1 class="section-title" style="margin:0;">
@@ -30,11 +31,7 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
     @if (data(); as d) {
       <!-- Donor Summary Card -->
       <div class="card" style="margin-bottom: 1.25rem; display:flex; gap:1rem; align-items:center; flex-wrap:wrap;">
-        <img
-          [src]="d.donor.photoUrl"
-          [alt]="d.donor.displayName"
-          style="width:72px; height:72px; border-radius:999px; object-fit:cover;"
-        />
+        <app-donor-avatar [src]="d.donor.photoUrl" [name]="d.donor.displayName || d.donor.fullName" [size]="72" />
         <div style="flex:1;">
           <h2 style="margin:0 0 0.3rem;">{{ d.donor.fullName }}</h2>
           <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">

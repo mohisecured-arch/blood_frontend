@@ -16,7 +16,7 @@ import {
 } from '../../shared/components/location-cascade.component';
 import { StateFeedbackComponent } from '../../shared/components/state-feedback.component';
 import { StatusBadgeComponent } from '../../shared/components/status-badge.component';
-import { resolveDonorPhoto } from '../../shared/utils/donor-photo.util';
+import { DonorAvatarComponent } from '../../shared/components/donor-avatar.component';
 
 @Component({
   selector: 'app-find-donors',
@@ -27,6 +27,7 @@ import { resolveDonorPhoto } from '../../shared/utils/donor-photo.util';
     LocationCascadeComponent,
     StatusBadgeComponent,
     StateFeedbackComponent,
+    DonorAvatarComponent,
     DhakaDatePipe,
   ],
   template: `
@@ -85,7 +86,6 @@ import { resolveDonorPhoto } from '../../shared/utils/donor-photo.util';
           <app-location-cascade
             #locCascade
             idPrefix="fd-loc"
-            [allowAllBangladesh]="true"
             [defaultToShyamnagar]="!hasInitialLocationQuery"
             [initialSelection]="initialLocation"
             (selectionChange)="onLocationChange($event)"
@@ -103,16 +103,16 @@ import { resolveDonorPhoto } from '../../shared/utils/donor-photo.util';
             [empty]="!loading() && !error() && donors().length === 0"
             [emptyMessage]="
               i18n.locale() === 'bn'
-                ? 'এই এলাকায় নির্বাচিত রক্তের গ্রুপের কোনো প্রস্তুত রক্তদাতা পাওয়া যায়নি। অন্য এলাকা বা সমগ্র বাংলাদেশ নির্বাচন করে দেখুন।'
-                : 'No matching available donors found in this area. Try expanding to District, Division, or All Bangladesh.'
+                ? 'এই এলাকায় নির্বাচিত রক্তের গ্রুপের কোনো প্রস্তুত রক্তদাতা পাওয়া যায়নি। অন্য বিভাগ, জেলা বা উপজেলা নির্বাচন করে দেখুন।'
+                : 'No matching available donors found in this area. Try selecting another division, district, or upazila.'
             "
             (retry)="search(meta()?.page ?? 1)"
           />
 
           @if (!loading() && !error() && donors().length === 0 && (currentLocation.upazilaId || currentLocation.districtId || currentLocation.divisionId)) {
             <div class="empty-expand">
-              <button type="button" class="btn btn-navy btn-sm" (click)="locCascade.selectAllBangladesh()">
-                {{ i18n.locale() === 'bn' ? 'সমগ্র বাংলাদেশে খুঁজুন' : 'Search Across All Bangladesh' }}
+              <button type="button" class="btn btn-outline btn-sm" (click)="locCascade.resetLocation()">
+                {{ i18n.locale() === 'bn' ? 'এলাকা ফিল্টার রিসেট করুন' : 'Reset Location Filters' }}
               </button>
             </div>
           }
@@ -123,7 +123,7 @@ import { resolveDonorPhoto } from '../../shared/utils/donor-photo.util';
                 <article class="card donor-card">
                   <div class="donor-top">
                     <div class="donor-identity">
-                      <img [src]="donorPhoto(donor)" [alt]="donor.displayName" class="donor-avatar" />
+                      <app-donor-avatar [src]="donor.photoUrl" [name]="donor.displayName" [size]="48" />
                       <span class="blood-badge">{{ donor.bloodGroup.code }}</span>
                     </div>
                     <app-status-badge [status]="donor.schedule?.effectiveStatus || donor.availabilityStatus" />
@@ -311,10 +311,6 @@ export class FindDonorsComponent implements OnInit {
   onLocationChange(sel: LocationSelection): void {
     this.currentLocation = sel;
     this.search(1);
-  }
-
-  donorPhoto(donor: PublicDonorSummary): string {
-    return resolveDonorPhoto(donor);
   }
 
   search(page: number): void {

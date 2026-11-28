@@ -89,7 +89,6 @@ export interface PublicStatistics {
   coveredDistricts: number;
   coveredUpazilas: number;
   bloodGroupCounts?: Record<string, number>;
-  isDemoEnvironment: boolean;
   computedAt: string;
 }
 

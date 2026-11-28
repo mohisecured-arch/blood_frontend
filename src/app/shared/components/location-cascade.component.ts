@@ -25,21 +25,7 @@ export interface LocationSelection {
   imports: [FormsModule],
   template: `
     <div class="loc-grid">
-      @if (allowAllBangladesh) {
-        <div class="loc-mode-bar">
-          <button
-            type="button"
-            class="btn btn-sm"
-            [class.btn-navy]="allBangladeshMode()"
-            [class.btn-outline]="!allBangladeshMode()"
-            (click)="selectAllBangladesh()"
-          >
-            {{ i18n.t('allBangladesh') }}
-          </button>
-        </div>
-      }
-
-      <div class="grid grid-3">
+      <div class="loc-fields-grid">
         <div class="form-group">
           <label class="form-label" [for]="idPrefix + '-div'">
             {{ i18n.t('division') }} @if (required) { <span>*</span> }
@@ -117,14 +103,19 @@ export interface LocationSelection {
   `,
   styles: [
     `
-      .loc-mode-bar {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-        margin-bottom: 12px;
+      .loc-fields-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      @media (min-width: 768px) {
+        .loc-fields-grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 14px;
+        }
       }
       .loc-grid .form-group {
-        margin-bottom: 8px;
+        margin-bottom: 0;
       }
     `,
   ],
@@ -137,7 +128,6 @@ export class LocationCascadeComponent implements OnInit {
   @Input() showUnion = false;
   @Input() required = false;
   @Input() defaultToShyamnagar = true;
-  @Input() allowAllBangladesh = false;
   @Input() initialSelection?: Partial<LocationSelection>;
 
   @Output() selectionChange = new EventEmitter<LocationSelection>();
@@ -151,7 +141,6 @@ export class LocationCascadeComponent implements OnInit {
   readonly districtId = signal('');
   readonly upazilaId = signal('');
   readonly unionId = signal('');
-  readonly allBangladeshMode = signal(false);
 
   private defaultLocation: DefaultLocationResponse | null = null;
 
@@ -173,7 +162,6 @@ export class LocationCascadeComponent implements OnInit {
       next: (def) => {
         this.defaultLocation = def;
         if (def.division?.id && def.district?.id && def.upazila?.id) {
-          this.allBangladeshMode.set(false);
           this.loadPreset({
             divisionId: def.division.id,
             districtId: def.district.id,
@@ -227,7 +215,6 @@ export class LocationCascadeComponent implements OnInit {
   }
 
   applyDefaultShyamnagar(): void {
-    this.allBangladeshMode.set(false);
     if (this.defaultLocation?.division?.id) {
       this.loadPreset({
         divisionId: this.defaultLocation.division.id,
@@ -240,8 +227,7 @@ export class LocationCascadeComponent implements OnInit {
     }
   }
 
-  selectAllBangladesh(): void {
-    this.allBangladeshMode.set(true);
+  resetLocation(): void {
     this.divisionId.set('');
     this.districtId.set('');
     this.upazilaId.set('');
@@ -253,7 +239,6 @@ export class LocationCascadeComponent implements OnInit {
   }
 
   onDivisionChange(divId: string): void {
-    this.allBangladeshMode.set(!divId);
     this.divisionId.set(divId);
     this.districtId.set('');
     this.upazilaId.set('');

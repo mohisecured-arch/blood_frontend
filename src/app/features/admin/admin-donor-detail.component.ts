@@ -12,7 +12,7 @@ import {
 import { PhotoPickerComponent } from '../../shared/components/photo-picker.component';
 import { StateFeedbackComponent } from '../../shared/components/state-feedback.component';
 import { StatusBadgeComponent } from '../../shared/components/status-badge.component';
-import { resolveDonorPhoto } from '../../shared/utils/donor-photo.util';
+import { DonorAvatarComponent } from '../../shared/components/donor-avatar.component';
 
 @Component({
   selector: 'app-admin-donor-detail',
@@ -22,8 +22,8 @@ import { resolveDonorPhoto } from '../../shared/utils/donor-photo.util';
     RouterLink,
     StatusBadgeComponent,
     StateFeedbackComponent,
+    DonorAvatarComponent,
     DhakaDatePipe,
-    PhotoPickerComponent,
     LocationCascadeComponent,
   ],
   template: `
@@ -37,7 +37,7 @@ import { resolveDonorPhoto } from '../../shared/utils/donor-photo.util';
       <div class="grid grid-2">
         <div class="card">
           <div class="top-row">
-            <img [src]="donorPhoto(d)" [alt]="d.displayName" class="adm-avatar" />
+            <app-donor-avatar [src]="d.photoUrl" [name]="d.displayName || d.fullName" [size]="64" />
             <span class="blood-badge">{{ d.bloodGroup?.code }}</span>
             <app-status-badge [status]="d.approvalStatus" />
             <app-status-badge [status]="d.availabilityStatus" />
@@ -73,10 +73,15 @@ import { resolveDonorPhoto } from '../../shared/utils/donor-photo.util';
 
         <div class="card">
           <h2>Edit Donor Information</h2>
-          <div class="form-group">
-            <label class="form-label">Donor Photo (Optional)</label>
-            <app-photo-picker [value]="editForm.photoUrl" (valueChange)="editForm.photoUrl = $event" />
-          </div>
+          @if (d.photoUrl) {
+            <div class="form-group" style="padding:10px; border:1px solid var(--nbb-border); border-radius:8px; background:#FEF2F2;">
+              <label class="form-label">Photo Moderation (Audited)</label>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <input class="form-control" style="flex:1; min-width:180px;" [(ngModel)]="photoRemoveReason" placeholder="Reason for removing photo..." />
+                <button type="button" class="btn btn-outline btn-sm" (click)="removePhotoAudited()">Remove Photo</button>
+              </div>
+            </div>
+          }
           <div class="grid grid-2">
             <div class="form-group">
               <label class="form-label" for="ed-fn">Full Name</label>
@@ -172,6 +177,7 @@ export class AdminDonorDetailComponent implements OnInit {
   readonly error = signal('');
   readonly savedMsg = signal('');
   reason = '';
+  photoRemoveReason = '';
 
   initialLocation: Partial<LocationSelection> = {};
   currentLocation: LocationSelection = {
@@ -191,7 +197,6 @@ export class AdminDonorDetailComponent implements OnInit {
     lastDonationDate: '',
     localArea: '',
     addressLine: '',
-    photoUrl: '',
   };
 
   ngOnInit(): void {
@@ -230,7 +235,6 @@ export class AdminDonorDetailComponent implements OnInit {
           lastDonationDate: res.lastDonationDate ? String(res.lastDonationDate).slice(0, 10) : '',
           localArea: res.localArea ?? '',
           addressLine: res.addressLine ?? '',
-          photoUrl: res.photoUrl ?? '',
         };
         this.loading.set(false);
       },
@@ -274,7 +278,23 @@ export class AdminDonorDetailComponent implements OnInit {
       });
   }
 
-  donorPhoto(d: any): string {
-    return resolveDonorPhoto(d);
+  removePhotoAudited(): void {
+    const id = this.route.snapshot.paramMap.get('id');
+    if (!id || !this.photoRemoveReason.trim()) {
+      this.error.set('Reason is required to remove donor photo.');
+      return;
+    }
+    this.api.delete(`/admin/donors/${id}/photo`, { reason: this.photoRemoveReason.trim() }).subscribe({
+      next: () => {
+        this.photoRemoveReason = '';
+        this.savedMsg.set('Donor photo removed and audit logged.');
+        this.load();
+      },
+      error: (err) => this.error.set(err?.error?.message || this.i18n.t('errorGeneric')),
+    });
+  }
+
+  donorPhoto(d: any): string | null {
+    return d?.photoUrl ?? null;
   }
 }

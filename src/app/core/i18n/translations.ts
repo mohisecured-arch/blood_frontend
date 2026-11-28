@@ -34,9 +34,7 @@ export const TRANSLATIONS: Record<LocaleCode, Record<string, string>> = {
     ctaRequestBlood: 'রক্তের আবেদন করুন',
     quickSearchTitle: 'দ্রুত রক্তদাতা খুঁজুন',
     quickSearchSubtitle:
-      'ডিফল্ট হিসেবে শ্যামনগর, সাতক্ষীরা নির্বাচিত রয়েছে — চাইলে সমগ্র বাংলাদেশ নির্বাচন করুন।',
-    allBangladesh: 'সমগ্র বাংলাদেশ',
-    shyamnagarDefault: 'শ্যামনগর, সাতক্ষীরা (ডিফল্ট)',
+      'রক্তের গ্রুপ ও এলাকা নির্বাচন করে প্রস্তুত রক্তদাতা খুঁজুন।',
     bloodGroup: 'রক্তের গ্রুপ',
     selectBloodGroup: 'সব রক্তের গ্রুপ',
     division: 'বিভাগ',
@@ -53,7 +51,6 @@ export const TRANSLATIONS: Record<LocaleCode, Record<string, string>> = {
     statsTotalDonations: 'সম্পন্ন রক্তদান',
     statsActiveRequests: 'সক্রিয় জরুরি আবেদন',
     statsCoveredUpazilas: 'সক্রিয় উপজেলা',
-    demoDataBadge: 'ডেভেলপমেন্ট ডেমো ডেটা সক্রিয়',
     urgentRequestsTitle: 'জরুরি রক্তের আবেদন',
     urgentRequestsSubtitle:
       'অ্যাডমিন দ্বারা যাচাইকৃত ও প্রকাশের সম্মতিযুক্ত সক্রিয় আবেদনসমূহ',
@@ -113,9 +110,7 @@ export const TRANSLATIONS: Record<LocaleCode, Record<string, string>> = {
     ctaRequestBlood: 'Request Blood',
     quickSearchTitle: 'Quick Donor Search',
     quickSearchSubtitle:
-      'Defaults to Shyamnagar, Satkhira — switch to All Bangladesh anytime.',
-    allBangladesh: 'All Bangladesh',
-    shyamnagarDefault: 'Shyamnagar, Satkhira (Default)',
+      'Filter verified donors by blood group and division, district, or upazila.',
     bloodGroup: 'Blood Group',
     selectBloodGroup: 'All Blood Groups',
     division: 'Division',
@@ -132,7 +127,6 @@ export const TRANSLATIONS: Record<LocaleCode, Record<string, string>> = {
     statsTotalDonations: 'Verified Donations',
     statsActiveRequests: 'Active Requests',
     statsCoveredUpazilas: 'Upazilas Covered',
-    demoDataBadge: 'Development Demo Data Active',
     urgentRequestsTitle: 'Urgent Blood Requests',
     urgentRequestsSubtitle:
       'Verified active emergencies published with patient/attendant consent',

@@ -7,6 +7,16 @@ test.describe('Nurnagar Blood Bank E2E & Mobile Responsive Flows', () => {
   }) => {
     await page.goto('/');
     await expect(page.locator('h1')).toContainText('এক ফোঁটা রক্ত, বাঁচাতে পারে একটি জীবন।');
+    const homeText = await page.locator('main').innerText();
+    expect(homeText).not.toContain('[Demo]');
+    const searchBoxText = await page.locator('.hero-search-card').innerText();
+    expect(searchBoxText).not.toContain('All Bangladesh');
+    expect(searchBoxText).not.toContain('সমগ্র বাংলাদেশ');
+
+    // Verify no horizontal overflow at 320px mobile width
+    await page.setViewportSize({ width: 320, height: 640 });
+    const hasOverflow320 = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+    expect(hasOverflow320).toBe(false);
 
     // Toggle language from Bangla to English and back
     const langBtn = page.getByRole('button', { name: /Switch to English/i });
@@ -21,6 +31,20 @@ test.describe('Nurnagar Blood Bank E2E & Mobile Responsive Flows', () => {
       const headerBox = await page.locator('.site-header').boundingBox();
       expect(topBarBox?.height).toBeLessThanOrEqual(48);
       expect(headerBox?.height).toBeLessThanOrEqual(72);
+
+      const bgBox = await page.locator('#home-bg').boundingBox();
+      const divBox = await page.locator('#home-loc-div').boundingBox();
+      const distBox = await page.locator('#home-loc-dist').boundingBox();
+      const upazilaBox = await page.locator('#home-loc-upz').boundingBox();
+      const searchBtnBox = await page.locator('.hero-search-btn').boundingBox();
+      expect(bgBox && divBox && distBox && upazilaBox && searchBtnBox).toBeTruthy();
+      if (bgBox && divBox && distBox && upazilaBox && searchBtnBox) {
+        expect(divBox.y).toBeGreaterThan(bgBox.y);
+        expect(distBox.y).toBeGreaterThan(divBox.y);
+        expect(upazilaBox.y).toBeGreaterThan(distBox.y);
+        expect(searchBtnBox.y).toBeGreaterThan(upazilaBox.y);
+        expect(searchBtnBox.width).toBeGreaterThanOrEqual(upazilaBox.width * 0.95);
+      }
 
       const bottomNav = page.locator('.mobile-bottom-nav');
       await expect(bottomNav).toBeVisible();

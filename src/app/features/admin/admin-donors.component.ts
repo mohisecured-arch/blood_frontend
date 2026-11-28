@@ -6,12 +6,12 @@ import { PaginationMeta } from '../../core/models/api.models';
 import { ApiService } from '../../core/services/api.service';
 import { StateFeedbackComponent } from '../../shared/components/state-feedback.component';
 import { StatusBadgeComponent } from '../../shared/components/status-badge.component';
-import { resolveDonorPhoto } from '../../shared/utils/donor-photo.util';
+import { DonorAvatarComponent } from '../../shared/components/donor-avatar.component';
 
 @Component({
   selector: 'app-admin-donors',
   standalone: true,
-  imports: [FormsModule, RouterLink, StatusBadgeComponent, StateFeedbackComponent],
+  imports: [FormsModule, RouterLink, StatusBadgeComponent, StateFeedbackComponent, DonorAvatarComponent],
   template: `
     <div class="section-header">
       <h1 class="section-title">{{ i18n.locale() === 'bn' ? 'রক্তদাতা ব্যবস্থাপনা' : 'Donor Management' }}</h1>
@@ -59,7 +59,7 @@ import { resolveDonorPhoto } from '../../shared/utils/donor-photo.util';
               <tr>
                 <td>
                   <div class="donor-cell">
-                    <img [src]="donorPhoto(d)" [alt]="d.displayName || d.fullName" class="tbl-avatar" />
+                    <app-donor-avatar [src]="d.photoUrl" [name]="d.displayName || d.fullName" [size]="36" />
                     <strong>{{ d.fullName }}</strong>
                   </div>
                 </td>
@@ -160,7 +160,7 @@ export class AdminDonorsComponent implements OnInit {
       });
   }
 
-  donorPhoto(d: any): string {
-    return resolveDonorPhoto(d);
+  donorPhoto(d: any): string | null {
+    return d?.photoUrl ?? null;
   }
 }

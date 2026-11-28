@@ -39,7 +39,13 @@ import { StateFeedbackComponent } from '../../shared/components/state-feedback.c
             <label class="form-label">
               {{ i18n.locale() === 'bn' ? 'প্রোফাইল ছবি (ঐচ্ছিক)' : 'Profile Photo (Optional)' }}
             </label>
-            <app-photo-picker [value]="photoUrl" (valueChange)="photoUrl = $event" />
+            <app-photo-picker
+              [value]="photoUrl"
+              [displayName]="profileForm.controls.displayName.value || profileForm.controls.fullName.value"
+              [uploading]="uploadingPhoto()"
+              (fileSelected)="uploadPhoto($event)"
+              (removeRequested)="removePhoto()"
+            />
           </div>
 
           <div class="grid grid-2">
@@ -166,6 +172,7 @@ export class DonorProfileComponent implements OnInit {
 
   readonly loading = signal(true);
   readonly saving = signal(false);
+  readonly uploadingPhoto = signal(false);
   readonly error = signal('');
   readonly profileSaved = signal(false);
   readonly consentSaved = signal(false);
@@ -253,6 +260,38 @@ export class DonorProfileComponent implements OnInit {
     });
   }
 
+  uploadPhoto(file: File): void {
+    this.uploadingPhoto.set(true);
+    this.error.set('');
+    this.api.uploadFile<{ photoUrl: string }>('/donor/profile/photo', file, 'file').subscribe({
+      next: (res) => {
+        this.photoUrl = res.photoUrl ?? '';
+        this.uploadingPhoto.set(false);
+        this.profileSaved.set(true);
+      },
+      error: (err) => {
+        this.error.set(err?.error?.message || this.i18n.t('errorGeneric'));
+        this.uploadingPhoto.set(false);
+      },
+    });
+  }
+
+  removePhoto(): void {
+    this.uploadingPhoto.set(true);
+    this.error.set('');
+    this.api.delete('/donor/profile/photo').subscribe({
+      next: () => {
+        this.photoUrl = '';
+        this.uploadingPhoto.set(false);
+        this.profileSaved.set(true);
+      },
+      error: (err) => {
+        this.error.set(err?.error?.message || this.i18n.t('errorGeneric'));
+        this.uploadingPhoto.set(false);
+      },
+    });
+  }
+
   saveProfile(): void {
     this.profileSaved.set(false);
     this.saving.set(true);
@@ -272,7 +311,6 @@ export class DonorProfileComponent implements OnInit {
         localArea: v.localArea,
         addressLine: v.addressLine,
         correctionNote: v.correctionNote,
-        photoUrl: this.photoUrl,
       })
       .subscribe({
         next: () => {

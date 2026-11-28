@@ -13,14 +13,13 @@ import {
   LocationCascadeComponent,
   LocationSelection,
 } from '../../shared/components/location-cascade.component';
-import { PhotoPickerComponent } from '../../shared/components/photo-picker.component';
 
 const BD_PHONE_PATTERN = /^(\+?880|0)1[3-9]\d{8}$/;
 
 @Component({
   selector: 'app-register-donor',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, LocationCascadeComponent, PhotoPickerComponent],
+  imports: [ReactiveFormsModule, RouterLink, LocationCascadeComponent],
   template: `
     <section class="section">
       <div class="container form-container">
@@ -154,11 +153,12 @@ const BD_PHONE_PATTERN = /^(\+?880|0)1[3-9]\d{8}$/;
               <input id="reg-addr" class="form-control" formControlName="addressLine" />
             </div>
 
-            <div class="form-group">
-              <label class="form-label">
-                {{ i18n.locale() === 'bn' ? 'প্রোফাইল ছবি (ঐচ্ছিক)' : 'Profile Photo (Optional)' }}
-              </label>
-              <app-photo-picker [value]="photoUrl" (valueChange)="photoUrl = $event" />
+            <div class="alert alert-info" style="margin-bottom: 16px;">
+              {{
+                i18n.locale() === 'bn'
+                  ? 'নিবন্ধন সম্পন্ন হলে ডোনার পোর্টালে লগইন করে প্রোফাইল ছবি আপলোড বা পরিবর্তন করতে পারবেন।'
+                  : 'After registering, you can securely upload your profile photo inside the Donor Portal.'
+              }}
             </div>
 
             <div class="consent-panel">
@@ -255,7 +255,6 @@ export class RegisterDonorComponent implements OnInit {
   readonly submitting = signal(false);
   readonly errorMsg = signal('');
   readonly successResult = signal<{ id: string } | null>(null);
-  photoUrl = '';
 
   location: LocationSelection = {
     divisionId: '',
@@ -332,7 +331,6 @@ export class RegisterDonorComponent implements OnInit {
         localArea: v.localArea || undefined,
         addressLine: v.addressLine,
         lastDonationDate: v.lastDonationDate || undefined,
-        photoUrl: this.photoUrl || undefined,
         sharePhonePublicly: v.sharePhonePublicly,
         shareWhatsappPublicly: v.shareWhatsappPublicly,
         allowEmergencyNotifications: v.allowEmergencyNotifications,

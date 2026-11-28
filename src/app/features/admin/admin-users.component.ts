@@ -3,7 +3,7 @@ import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angu
 import { I18nService } from '../../core/i18n/i18n.service';
 import { DhakaDatePipe } from '../../core/pipes/dhaka-date.pipe';
 import { ApiService } from '../../core/services/api.service';
-import { PhotoPickerComponent } from '../../shared/components/photo-picker.component';
+import { DonorAvatarComponent } from '../../shared/components/donor-avatar.component';
 import { StateFeedbackComponent } from '../../shared/components/state-feedback.component';
 
 @Component({
@@ -14,7 +14,7 @@ import { StateFeedbackComponent } from '../../shared/components/state-feedback.c
     ReactiveFormsModule,
     StateFeedbackComponent,
     DhakaDatePipe,
-    PhotoPickerComponent,
+    DonorAvatarComponent,
   ],
   template: `
     <h1 class="section-title">{{ i18n.locale() === 'bn' ? 'অ্যাডমিন ব্যবহারকারী ব্যবস্থাপনা' : 'Admin User Management' }}</h1>
@@ -54,9 +54,7 @@ import { StateFeedbackComponent } from '../../shared/components/state-feedback.c
         @for (u of users(); track u.id) {
           <div class="user-row">
             <div class="user-meta">
-              @if (u.photoUrl) {
-                <img [src]="u.photoUrl" [alt]="u.displayName" class="user-avatar" />
-              }
+              <app-donor-avatar [src]="u.photoUrl" [name]="u.displayName" [size]="40" />
               <div>
                 <strong>{{ u.displayName }}</strong> ({{ u.roles?.join(', ') }})
                 <div class="form-hint">{{ u.email }} · Last login: {{ u.lastLoginAt | dhakaDate }}</div>
@@ -75,8 +73,11 @@ import { StateFeedbackComponent } from '../../shared/components/state-feedback.c
           <div class="edit-box">
             <h3>Edit Admin: {{ eu.displayName }}</h3>
             <div class="form-group">
-              <label class="form-label">Photo (Optional)</label>
-              <app-photo-picker [value]="editDraft.photoUrl" (valueChange)="editDraft.photoUrl = $event" />
+              <label class="form-label" for="eu-photo">Photo URL (Optional)</label>
+              <div style="display:flex;align-items:center;gap:12px;">
+                <app-donor-avatar [src]="editDraft.photoUrl" [name]="editDraft.displayName || eu.displayName" [size]="48" />
+                <input id="eu-photo" type="url" class="form-control" [(ngModel)]="editDraft.photoUrl" placeholder="https://..." />
+              </div>
             </div>
             <div class="grid grid-2">
               <div class="form-group">

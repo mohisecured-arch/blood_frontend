@@ -13,13 +13,14 @@ export class ApiService {
     if (isPlatformBrowser(this.platformId)) {
       return '/api/v1';
     }
-    const internalUrl =
-      typeof process !== 'undefined' ? process.env?.['API_INTERNAL_URL'] : undefined;
+    const nodeEnv = (
+      globalThis as { process?: { env?: Record<string, string | undefined> } }
+    ).process?.env;
+    const internalUrl = nodeEnv?.['API_INTERNAL_URL'];
     if (internalUrl) {
       return internalUrl.replace(/\/$/, '');
     }
-    const proxyOrigin =
-      typeof process !== 'undefined' ? process.env?.['API_PROXY_ORIGIN'] : undefined;
+    const proxyOrigin = nodeEnv?.['API_PROXY_ORIGIN'];
     if (proxyOrigin) {
       const normalized = proxyOrigin.startsWith('http')
         ? proxyOrigin
@@ -97,9 +98,20 @@ export class ApiService {
       .pipe(map((res) => res.data));
   }
 
-  delete<T>(path: string): Observable<T> {
+  delete<T>(path: string, body?: unknown): Observable<T> {
     return this.http
       .delete<ApiEnvelope<T>>(`${this.baseUrl}${path}`, {
+        withCredentials: true,
+        ...(body !== undefined ? { body } : {}),
+      })
+      .pipe(map((res) => res.data));
+  }
+
+  uploadFile<T>(path: string, file: File, fieldName = 'file'): Observable<T> {
+    const formData = new FormData();
+    formData.append(fieldName, file);
+    return this.http
+      .post<ApiEnvelope<T>>(`${this.baseUrl}${path}`, formData, {
         withCredentials: true,
       })
       .pipe(map((res) => res.data));

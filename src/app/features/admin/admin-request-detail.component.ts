@@ -1,16 +1,29 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ChevronDown, LucideAngularModule, Search, UserCheck } from 'lucide-angular';
 import { I18nService } from '../../core/i18n/i18n.service';
+import { PaginationMeta } from '../../core/models/api.models';
 import { DhakaDatePipe } from '../../core/pipes/dhaka-date.pipe';
 import { ApiService } from '../../core/services/api.service';
+import { DonorAvatarComponent } from '../../shared/components/donor-avatar.component';
+import { PaginationComponent } from '../../shared/components/pagination.component';
 import { StateFeedbackComponent } from '../../shared/components/state-feedback.component';
 import { StatusBadgeComponent } from '../../shared/components/status-badge.component';
 
 @Component({
   selector: 'app-admin-request-detail',
   standalone: true,
-  imports: [FormsModule, RouterLink, StateFeedbackComponent, StatusBadgeComponent, DhakaDatePipe],
+  imports: [
+    FormsModule,
+    RouterLink,
+    LucideAngularModule,
+    DonorAvatarComponent,
+    PaginationComponent,
+    StateFeedbackComponent,
+    StatusBadgeComponent,
+    DhakaDatePipe,
+  ],
   template: `
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">
       <a routerLink="/admin/tracking" class="btn btn-outline">
@@ -63,7 +76,7 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
         @if (r.description || r.rejectionReason) {
           <div style="margin-top:0.75rem; font-size:0.9rem; color:var(--nbb-muted);">
             @if (r.description) { <div><strong>Notes:</strong> {{ r.description }}</div> }
-            @if (r.rejectionReason) { <div style="color:#B91C1C;"><strong>Rejection / Cancel Reason:</strong> {{ r.rejectionReason }}</div> }
+            @if (r.rejectionReason) { <div style="color:#D71936;"><strong>Rejection / Cancel Reason:</strong> {{ r.rejectionReason }}</div> }
           </div>
         }
 
@@ -72,7 +85,7 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
           <button type="button" class="btn btn-primary" (click)="transition('verify')" [disabled]="busy()">
             {{ i18n.locale() === 'bn' ? 'যাচাই ও অনুমোদন (Approve)' : 'Verify & Approve' }}
           </button>
-          <button type="button" class="btn btn-primary" style="background:#0369A1;" (click)="transition('publish')" [disabled]="busy() || !r.publicationConsent">
+          <button type="button" class="btn btn-navy" (click)="transition('publish')" [disabled]="busy() || !r.publicationConsent">
             {{ i18n.locale() === 'bn' ? 'অনুমোদন ও প্রকাশ' : 'Approve & Publish' }}
           </button>
           <button type="button" class="btn btn-outline" (click)="showDecisionMode.set('reject')">
@@ -89,7 +102,7 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
               {{ i18n.locale() === 'bn' ? 'বাধ্যতামূলক কারণ *' : 'Mandatory Reason *' }}
             </label>
             <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-              <input class="form-control" style="flex:1; min-width:220px;" [(ngModel)]="decisionReason" placeholder="Enter reason..." />
+              <input class="form-control" style="flex:1; min-width:200px;" [(ngModel)]="decisionReason" placeholder="Enter reason..." />
               <button type="button" class="btn btn-danger" (click)="submitDecision()" [disabled]="busy()">
                 {{ i18n.locale() === 'bn' ? 'নিশ্চিত করুন' : 'Confirm' }}
               </button>
@@ -98,20 +111,25 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
         }
       </div>
 
-      <!-- Current Donor Assignments + Replace / Remove Controls -->
+      <!-- Assigned Donors & Complete Assignment History -->
       <div class="card" style="margin-bottom:1.25rem;">
-        <h2 style="margin-top:0;">
-          {{ i18n.locale() === 'bn' ? 'রক্তদাতা নির্ধারণ ও বর্তমান অবস্থা' : 'Assigned Donors & Assignment History' }}
-        </h2>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.85rem;">
+          <h2 style="margin:0;">
+            {{ i18n.locale() === 'bn' ? 'রক্তদাতা নির্ধারণ ও পূর্ববর্তী ইতিহাস' : 'Assigned Donors & Assignment History' }}
+          </h2>
+          <span class="pill pill-danger">
+            {{ i18n.locale() === 'bn' ? 'প্রয়োজনীয় গ্রুপ:' : 'Required Blood Group:' }} {{ r.bloodGroup?.code }}
+          </span>
+        </div>
 
         @if (r.assignments?.length > 0) {
-          <div class="table-responsive" style="margin-bottom:1rem;">
+          <div class="table-responsive" style="margin-bottom:1.25rem;">
             <table class="nbb-table">
               <thead>
                 <tr>
                   <th>{{ i18n.locale() === 'bn' ? 'রক্তদাতা' : 'Donor' }}</th>
                   <th>{{ i18n.locale() === 'bn' ? 'অবস্থা' : 'Status' }}</th>
-                  <th>{{ i18n.locale() === 'bn' ? 'সময়সূচী' : 'Timestamps' }}</th>
+                  <th>{{ i18n.locale() === 'bn' ? 'নির্ধারণকারী ও সময়' : 'Assigned By & Time' }}</th>
                   <th>{{ i18n.locale() === 'bn' ? 'কারণ / নোট' : 'Remarks' }}</th>
                   <th>{{ i18n.locale() === 'bn' ? 'ব্যবস্থাপনা' : 'Manage' }}</th>
                 </tr>
@@ -120,21 +138,38 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
                 @for (a of r.assignments; track a.id) {
                   <tr>
                     <td>
-                      <strong>{{ a.donor?.fullName }}</strong>
-                      <div style="font-size:0.82rem; color:var(--nbb-muted);">{{ a.donor?.phoneE164 }} · {{ a.donor?.upazila?.nameEn }}</div>
+                      <div style="display:flex; align-items:center; gap:0.6rem;">
+                        <app-donor-avatar [src]="a.donor?.photoUrl" [name]="a.donor?.fullName || ''" [size]="40" />
+                        <div>
+                          <div style="display:flex; gap:0.4rem; align-items:center; flex-wrap:wrap;">
+                            <strong>{{ a.donor?.fullName }}</strong>
+                            <span class="pill pill-danger">{{ a.donor?.bloodGroup?.code || r.bloodGroup?.code }}</span>
+                          </div>
+                          <div style="font-size:0.82rem; color:var(--nbb-muted);">
+                            {{ a.donor?.phoneE164 }} · {{ a.donor?.upazila?.nameEn }}, {{ a.donor?.district?.nameEn }}
+                          </div>
+                        </div>
+                      </div>
                     </td>
                     <td>
                       <app-status-badge [status]="a.status" />
-                      @if (!a.isActive) { <div><small style="color:var(--nbb-muted);">Inactive</small></div> }
+                      <div style="margin-top:4px;">
+                        @if (a.isActive) {
+                          <span class="pill pill-success">{{ i18n.locale() === 'bn' ? 'সক্রিয়' : 'Current Active' }}</span>
+                        } @else {
+                          <span class="pill pill-neutral">{{ i18n.locale() === 'bn' ? 'ইতিহাস' : 'Historical' }}</span>
+                        }
+                      </div>
                     </td>
                     <td style="font-size:0.82rem;">
-                      <div>Assigned: {{ a.assignedAt | dhakaDate:'datetime' }}</div>
+                      <div><strong>{{ a.assignedBy?.displayName || 'Admin' }}</strong></div>
+                      <div>{{ a.assignedAt | dhakaDate:'datetime' }}</div>
                       @if (a.respondedAt) { <div>Responded: {{ a.respondedAt | dhakaDate:'datetime' }}</div> }
                       @if (a.onTheWayAt) { <div>On way: {{ a.onTheWayAt | dhakaDate:'datetime' }}</div> }
                     </td>
                     <td style="font-size:0.85rem;">{{ a.declineReason || a.notes || '—' }}</td>
                     <td>
-                      @if (a.isActive && r.status !== 'FULFILLED') {
+                      @if (a.isActive && r.status !== 'FULFILLED' && r.status !== 'CANCELLED' && r.status !== 'REJECTED') {
                         <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
                           <button type="button" class="btn btn-outline" style="min-height:34px; padding:0.2rem 0.55rem;" (click)="openAssignAction(a.id, 'REPLACE')">
                             Replace
@@ -146,6 +181,8 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
                             Remove
                           </button>
                         </div>
+                      } @else {
+                        <span style="color:var(--nbb-muted); font-size:0.8rem;">—</span>
                       }
                     </td>
                   </tr>
@@ -154,19 +191,21 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
             </table>
           </div>
         } @else {
-          <p style="color:var(--nbb-muted);">No donors assigned yet.</p>
+          <div class="alert alert-info" style="margin-bottom:1.25rem;">
+            {{ i18n.locale() === 'bn' ? 'এখনো কোনো রক্তদাতা নির্ধারিত হয়নি।' : 'No donor assignments recorded yet.' }}
+          </div>
         }
 
         @if (activeAssignEditId()) {
-          <div style="padding:0.9rem; background:#FFFBEB; border:1px solid #F59E0B; border-radius:8px; margin-bottom:1rem;">
+          <div style="padding:0.9rem; background:#FFFBEB; border:1px solid #F59E0B; border-radius:10px; margin-bottom:1.25rem;">
             <h4 style="margin-top:0;">{{ activeAssignAction() }} Assignment</h4>
             @if (activeAssignAction() === 'REPLACE') {
               <div class="form-group">
-                <label class="form-label">Select Replacement Matching Donor *</label>
+                <label class="form-label">Select Eligible Replacement Donor ({{ r.bloodGroup?.code }}) *</label>
                 <select class="form-control" [(ngModel)]="replacementDonorId" name="replacementDonorId">
-                  <option value="">Choose nearest donor...</option>
-                  @for (d of matchingDonors(); track d.id) {
-                    <option [value]="d.id">{{ d.fullName }} ({{ d.matchTier }}) — {{ d.phoneE164 }}</option>
+                  <option value="">Choose eligible available donor...</option>
+                  @for (d of eligibleDonors(); track d.id) {
+                    <option [value]="d.id">{{ d.fullName }} ({{ d.bloodGroup?.code }}) — {{ d.upazila?.nameEn }}, {{ d.district?.nameEn }} · {{ d.phoneE164 }}</option>
                   }
                 </select>
               </div>
@@ -175,63 +214,137 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
               <label class="form-label">Reason (Required) *</label>
               <input class="form-control" [(ngModel)]="assignActionReason" name="assignActionReason" />
             </div>
-            <div style="display:flex; gap:0.5rem;">
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
               <button type="button" class="btn btn-primary" (click)="submitAssignAction()" [disabled]="busy()">Apply</button>
               <button type="button" class="btn btn-outline" (click)="activeAssignEditId.set('')">Cancel</button>
             </div>
           </div>
         }
 
-        <!-- Nearest Matching Donors Selector (Multi-Donor Assign) -->
-        <h3>{{ i18n.locale() === 'bn' ? 'একই রক্তের গ্রুপ ও নিকটবর্তী দাতা নির্বাচন করুন' : 'Match & Assign Nearest Donors' }}</h3>
-        <div class="grid grid-3" style="gap:0.65rem; margin-bottom:0.85rem; align-items:end;">
-          <input class="form-control" [(ngModel)]="donorSearch" name="donorSearch" placeholder="Search donor name/phone/area" />
-          <select class="form-control" [(ngModel)]="areaScope" name="areaScope">
-            <option value="">All Nearest (Sorted)</option>
-            <option value="upazila">Same Upazila</option>
-            <option value="district">Same District</option>
-            <option value="division">Same Division</option>
-          </select>
-          <button type="button" class="btn btn-outline" (click)="loadMatchingDonors()">
-            {{ i18n.locale() === 'bn' ? 'দাতা খুঁজুন' : 'Search Matching Donors' }}
-          </button>
-        </div>
-
-        @if (matchingDonors().length > 0) {
-          <div style="display:grid; gap:0.5rem; max-height:320px; overflow-y:auto; margin-bottom:0.85rem;">
-            @for (d of matchingDonors(); track d.id) {
-              <label style="display:flex; gap:0.75rem; align-items:center; padding:0.65rem; border:1px solid var(--nbb-border); border-radius:8px; cursor:pointer;">
-                <input
-                  type="checkbox"
-                  [checked]="selectedDonorIds().includes(d.id)"
-                  (change)="toggleDonor(d.id)"
-                />
-                <img [src]="d.photoUrl" [alt]="d.displayName" style="width:40px; height:40px; border-radius:999px; object-fit:cover;" />
-                <div style="flex:1;">
-                  <strong>{{ d.fullName }}</strong>
-                  <span class="pill pill-info" style="margin-left:0.4rem;">{{ d.matchTier }}</span>
-                  @if (d.schedule?.isAvailableOnDate) {
-                    <span class="pill pill-success" style="margin-left:0.35rem;">Available</span>
-                  }
-                  <div style="font-size:0.82rem; color:var(--nbb-muted);">
-                    {{ d.phoneE164 }} · {{ d.upazila?.nameEn }}, {{ d.district?.nameEn }} · {{ d.schedule?.summaryEn }}
-                  </div>
-                </div>
-              </label>
-            }
+        <!-- Eligible Same-Blood-Group Donor Searchable Dropdown -->
+        <div class="assign-panel">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.75rem;">
+            <h3 style="margin:0; display:flex; align-items:center; gap:6px;">
+              <lucide-icon [img]="UserCheckIcon" [size]="18" />
+              <span>
+                {{
+                  i18n.locale() === 'bn'
+                    ? 'যোগ্য রক্তদাতা নির্বাচন করুন (' + (r.bloodGroup?.code || '') + ')'
+                    : 'Assign Eligible Donors (' + (r.bloodGroup?.code || '') + ')'
+                }}
+              </span>
+            </h3>
+            <span class="pill pill-info">
+              {{ i18n.locale() === 'bn' ? 'মোট যোগ্য দাতা: ' : 'Eligible Available: ' }}{{ eligibleCount() }}
+            </span>
           </div>
 
-          <div style="display:flex; gap:0.65rem; align-items:center; flex-wrap:wrap;">
-            <input class="form-control" style="max-width:340px;" [(ngModel)]="assignReason" name="assignReason" placeholder="Optional assignment note" />
-            <label style="display:flex; gap:0.35rem; align-items:center;">
-              <input type="checkbox" [(ngModel)]="publishOnAssign" name="publishOnAssign" />
-              <span>Publish if pending</span>
-            </label>
-            <button type="button" class="btn btn-primary" (click)="assignSelectedDonors()" [disabled]="busy() || selectedDonorIds().length === 0">
-              {{ i18n.locale() === 'bn' ? 'নির্বাচিত দাতাদের নির্ধারণ করুন (' + selectedDonorIds().length + ')' : 'Assign Selected Donor(s) (' + selectedDonorIds().length + ')' }}
+          @if (r.status === 'PENDING') {
+            <div class="alert alert-warning" style="margin-bottom:0.85rem;">
+              {{
+                i18n.locale() === 'bn'
+                  ? 'আবেদনটি এখনো অ্যাডমিন অনুমোদিত নয়। উপরে "যাচাই ও অনুমোদন" ক্লিক করে অথবা "অনুমোদনসহ নির্ধারণ" টিক দিয়ে রক্তদাতা যুক্ত করুন।'
+                  : 'Request is still PENDING. Approve the request above before assigning donors, or check auto-approve/publish below.'
+              }}
+            </div>
+          }
+
+          <!-- Searchable Dropdown Controls -->
+          <div class="eligible-search-bar">
+            <div class="search-input-wrap">
+              <lucide-icon [img]="SearchIcon" [size]="16" />
+              <input
+                class="form-control"
+                [(ngModel)]="donorSearch"
+                name="donorSearch"
+                (ngModelChange)="onDonorSearchChange($event)"
+                [placeholder]="i18n.locale() === 'bn' ? 'যোগ্য রক্তদাতার নাম বা এলাকা খুঁজুন...' : 'Search eligible donor by name, phone, or area...'"
+              />
+            </div>
+
+            <select class="form-control" [(ngModel)]="areaScope" name="areaScope" (ngModelChange)="loadEligibleDonors(1)">
+              <option value="">{{ i18n.locale() === 'bn' ? 'নিকটবর্তী (সকল)' : 'All Nearest (Sorted)' }}</option>
+              <option value="upazila">{{ i18n.locale() === 'bn' ? 'একই উপজেলা' : 'Same Upazila' }}</option>
+              <option value="district">{{ i18n.locale() === 'bn' ? 'একই জেলা' : 'Same District' }}</option>
+              <option value="division">{{ i18n.locale() === 'bn' ? 'একই বিভাগ' : 'Same Division' }}</option>
+            </select>
+
+            <button
+              type="button"
+              class="btn btn-outline"
+              (click)="dropdownOpen.set(!dropdownOpen())"
+              [attr.aria-expanded]="dropdownOpen()"
+            >
+              <span>{{ dropdownOpen() ? (i18n.locale() === 'bn' ? 'তালিকা লুকান' : 'Hide List') : (i18n.locale() === 'bn' ? 'দাতা তালিকা খুলুন' : 'Open Donor Dropdown') }}</span>
+              <lucide-icon [img]="ChevronDownIcon" [size]="16" />
             </button>
           </div>
-        }
+
+          @if (dropdownOpen()) {
+            <div class="eligible-dropdown-box">
+              @if (loadingEligible()) {
+                <div style="padding:1rem; color:var(--nbb-muted);">{{ i18n.t('loading') }}</div>
+              } @else if (eligibleDonors().length === 0) {
+                <div style="padding:1rem; color:var(--nbb-muted);">
+                  {{ i18n.locale() === 'bn' ? 'এই শর্তে কোনো যোগ্য ও প্রস্তুত রক্তদাতা পাওয়া যায়নি।' : 'No eligible donors found for this blood group and filter.' }}
+                </div>
+              } @else {
+                @for (d of eligibleDonors(); track d.id) {
+                  <label class="eligible-option" [class.selected]="selectedDonorIds().includes(d.id)">
+                    <input
+                      type="checkbox"
+                      [checked]="selectedDonorIds().includes(d.id)"
+                      (change)="toggleDonor(d.id)"
+                    />
+                    <app-donor-avatar [src]="d.photoUrl" [name]="d.fullName" [size]="40" />
+                    <div style="flex:1; min-width:0;">
+                      <div style="display:flex; gap:0.4rem; flex-wrap:wrap; align-items:center;">
+                        <strong>{{ d.fullName }}</strong>
+                        <span class="pill pill-danger">{{ d.bloodGroup?.code }}</span>
+                        <span class="pill pill-success">{{ i18n.locale() === 'bn' ? 'প্রস্তুত' : 'Available' }}</span>
+                        <span class="pill pill-info">{{ d.matchTier }}</span>
+                      </div>
+                      <div style="font-size:0.82rem; color:var(--nbb-muted);">
+                        {{ d.upazila?.nameEn }}, {{ d.district?.nameEn }}
+                        @if (d.localArea) { ({{ d.localArea }}) } ·
+                        {{ d.phoneE164 }} · {{ d.schedule?.summaryEn }}
+                      </div>
+                    </div>
+                  </label>
+                }
+                <div style="padding:0.5rem 0.75rem;">
+                  <app-pagination [meta]="eligibleMeta()" (pageChange)="loadEligibleDonors($event)" />
+                </div>
+              }
+            </div>
+          }
+
+          <div style="display:flex; gap:0.65rem; align-items:center; flex-wrap:wrap; margin-top:0.85rem;">
+            <input
+              class="form-control"
+              style="flex:1; min-width:210px;"
+              [(ngModel)]="assignReason"
+              name="assignReason"
+              [placeholder]="i18n.locale() === 'bn' ? 'নির্ধারণের মন্তব্য (ঐচ্ছিক)' : 'Optional assignment remarks'"
+            />
+            <label style="display:flex; gap:0.35rem; align-items:center;">
+              <input type="checkbox" [(ngModel)]="publishOnAssign" name="publishOnAssign" />
+              <span>{{ i18n.locale() === 'bn' ? 'প্রকাশ করুন' : 'Publish if pending' }}</span>
+            </label>
+            <button
+              type="button"
+              class="btn btn-primary"
+              (click)="assignSelectedDonors()"
+              [disabled]="busy() || selectedDonorIds().length === 0"
+            >
+              {{
+                i18n.locale() === 'bn'
+                  ? 'নির্বাচিত দাতা নির্ধারণ নিশ্চিত করুন (' + selectedDonorIds().length + ')'
+                  : 'Confirm Donor Assignment (' + selectedDonorIds().length + ')'
+              }}
+            </button>
+          </div>
+        </div>
       </div>
 
       <!-- Admin Confirm Blood Receipt + Manual Stage Override -->
@@ -305,7 +418,7 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
               <tr>
                 <th>Timestamp</th>
                 <th>Actor / Type</th>
-                <th>Previous -> New Stage</th>
+                <th>Previous → New Stage</th>
                 <th>Remarks</th>
               </tr>
             </thead>
@@ -327,15 +440,81 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
       </div>
     }
   `,
+  styles: [
+    `
+      .assign-panel {
+        padding: 16px;
+        border: 1px solid var(--nbb-border);
+        border-radius: 12px;
+        background: var(--nbb-surface);
+      }
+      .eligible-search-bar {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+      @media (min-width: 768px) {
+        .eligible-search-bar {
+          grid-template-columns: 1.4fr 1fr auto;
+        }
+      }
+      .search-input-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+      .search-input-wrap lucide-icon {
+        position: absolute;
+        left: 12px;
+        color: var(--nbb-text-muted);
+        pointer-events: none;
+      }
+      .search-input-wrap .form-control {
+        padding-left: 36px;
+      }
+      .eligible-dropdown-box {
+        background: #FFFFFF;
+        border: 1px solid var(--nbb-border);
+        border-radius: 10px;
+        max-height: 360px;
+        overflow-y: auto;
+        box-shadow: var(--nbb-shadow-sm);
+      }
+      .eligible-option {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--nbb-border);
+        cursor: pointer;
+      }
+      .eligible-option.selected {
+        background: #FCE8EC;
+      }
+      .eligible-option:last-child {
+        border-bottom: none;
+      }
+    `,
+  ],
 })
 export class AdminRequestDetailComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly api = inject(ApiService);
   readonly i18n = inject(I18nService);
 
+  readonly SearchIcon = Search;
+  readonly ChevronDownIcon = ChevronDown;
+  readonly UserCheckIcon = UserCheck;
+
   readonly req = signal<any | null>(null);
-  readonly matchingDonors = signal<any[]>([]);
+  readonly eligibleDonors = signal<any[]>([]);
+  readonly eligibleMeta = signal<PaginationMeta | null>(null);
+  readonly eligibleCount = signal(0);
   readonly selectedDonorIds = signal<string[]>([]);
+  readonly dropdownOpen = signal(true);
+  readonly loadingEligible = signal(false);
+
   readonly loading = signal(true);
   readonly error = signal('');
   readonly busy = signal(false);
@@ -359,11 +538,12 @@ export class AdminRequestDetailComponent implements OnInit {
   manualStage = 'APPROVED_BY_ADMIN';
   manualReason = '';
   private id = '';
+  private searchTimer: ReturnType<typeof setTimeout> | null = null;
 
   ngOnInit(): void {
     this.id = this.route.snapshot.paramMap.get('id') || '';
     this.load();
-    this.loadMatchingDonors();
+    this.loadEligibleDonors(1);
   }
 
   load(): void {
@@ -387,14 +567,34 @@ export class AdminRequestDetailComponent implements OnInit {
     });
   }
 
-  loadMatchingDonors(): void {
+  onDonorSearchChange(_val: string): void {
+    if (this.searchTimer) clearTimeout(this.searchTimer);
+    this.searchTimer = setTimeout(() => this.loadEligibleDonors(1), 250);
+  }
+
+  loadEligibleDonors(page = 1): void {
+    this.loadingEligible.set(true);
     this.api
-      .get<any[]>(`/admin/blood-requests/${this.id}/matching-donors`, {
-        ...(this.donorSearch.trim() ? { search: this.donorSearch.trim() } : {}),
-        ...(this.areaScope ? { areaScope: this.areaScope } : {}),
-      })
+      .get<{ eligibleCount: number; items: any[]; meta: PaginationMeta }>(
+        `/admin/blood-requests/${this.id}/eligible-donors`,
+        {
+          page,
+          limit: 12,
+          ...(this.donorSearch.trim() ? { search: this.donorSearch.trim() } : {}),
+          ...(this.areaScope ? { areaScope: this.areaScope } : {}),
+        },
+      )
       .subscribe({
-        next: (rows) => this.matchingDonors.set(rows || []),
+        next: (res) => {
+          this.eligibleDonors.set(res.items || []);
+          this.eligibleMeta.set(res.meta || null);
+          this.eligibleCount.set(res.eligibleCount ?? 0);
+          this.loadingEligible.set(false);
+        },
+        error: () => {
+          this.eligibleDonors.set([]);
+          this.loadingEligible.set(false);
+        },
       });
   }
 
@@ -420,8 +620,10 @@ export class AdminRequestDetailComponent implements OnInit {
         next: () => {
           this.busy.set(false);
           this.selectedDonorIds.set([]);
-          this.feedbackMsg.set('Donor(s) assigned and notified.');
+          this.assignReason = '';
+          this.feedbackMsg.set('Eligible donor(s) assigned and notified.');
           this.load();
+          this.loadEligibleDonors(1);
         },
         error: (err) => {
           this.busy.set(false);
@@ -435,6 +637,7 @@ export class AdminRequestDetailComponent implements OnInit {
     this.activeAssignAction.set(action);
     this.assignActionReason = '';
     this.replacementDonorId = '';
+    this.loadEligibleDonors(1);
   }
 
   submitAssignAction(): void {
@@ -459,6 +662,7 @@ export class AdminRequestDetailComponent implements OnInit {
           this.activeAssignEditId.set('');
           this.feedbackMsg.set('Assignment updated.');
           this.load();
+          this.loadEligibleDonors(1);
         },
         error: (err) => {
           this.busy.set(false);

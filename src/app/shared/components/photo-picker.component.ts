@@ -1,45 +1,69 @@
-import { Component, EventEmitter, inject, Input, Output } from '@angular/core';
+import { Component, EventEmitter, inject, Input, OnDestroy, Output, signal } from '@angular/core';
+import { LucideAngularModule, Trash2, Upload } from 'lucide-angular';
 import { I18nService } from '../../core/i18n/i18n.service';
+import { DonorAvatarComponent } from './donor-avatar.component';
+
+const ALLOWED_TYPES = new Set(['image/jpeg', 'image/jpg', 'image/png', 'image/webp']);
+const MAX_SIZE_BYTES = 2 * 1024 * 1024; // 2 MB
 
 @Component({
   selector: 'app-photo-picker',
   standalone: true,
+  imports: [DonorAvatarComponent, LucideAngularModule],
   template: `
     <div class="photo-picker">
-      <div class="photo-preview-box">
-        @if (value) {
-          <img [src]="value" alt="Selected profile photo" class="photo-thumb" />
-        } @else {
-          <span class="photo-placeholder" aria-hidden="true">📷</span>
-        }
-      </div>
+      <app-donor-avatar
+        [src]="previewUrl() || value"
+        [name]="displayName || 'Donor'"
+        [size]="72"
+      />
 
       <div class="photo-actions">
-        <label class="btn btn-outline btn-sm upload-lbl">
-          {{
-            value
-              ? (i18n.locale() === 'bn' ? 'ছবি পরিবর্তন করুন' : 'Change Photo')
-              : (i18n.locale() === 'bn' ? 'ছবি আপলোড করুন (ঐচ্ছিক)' : 'Upload Photo (Optional)')
-          }}
-          <input
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            class="hidden-file"
-            (change)="onFileSelected($event)"
-          />
-        </label>
-        @if (value) {
-          <button type="button" class="btn btn-soft btn-sm" (click)="clear()">
-            {{ i18n.locale() === 'bn' ? 'মুছে ফেলুন' : 'Remove' }}
-          </button>
-        }
+        <div class="btn-group">
+          <label class="btn btn-outline btn-sm upload-lbl">
+            <lucide-icon [img]="UploadIcon" [size]="16" />
+            <span>
+              {{
+                uploading
+                  ? (i18n.locale() === 'bn' ? 'আপলোড হচ্ছে...' : 'Uploading...')
+                  : previewUrl() || value
+                    ? (i18n.locale() === 'bn' ? 'ছবি পরিবর্তন করুন' : 'Change Photo')
+                    : (i18n.locale() === 'bn' ? 'ছবি নির্বাচন করুন' : 'Choose Photo')
+              }}
+            </span>
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              class="hidden-file"
+              [disabled]="uploading"
+              (change)="onFileSelected($event)"
+            />
+          </label>
+
+          @if (previewUrl() || value) {
+            <button
+              type="button"
+              class="btn btn-soft btn-sm"
+              [disabled]="uploading"
+              (click)="clear()"
+            >
+              <lucide-icon [img]="TrashIcon" [size]="15" />
+              <span>{{ i18n.locale() === 'bn' ? 'মুছে ফেলুন' : 'Remove' }}</span>
+            </button>
+          }
+        </div>
+
         <span class="form-hint">
           {{
             i18n.locale() === 'bn'
-              ? 'JPG, PNG বা WebP (স্বয়ংক্রিয়ভাবে রিসাইজ হবে)'
-              : 'JPG, PNG, or WebP (auto-compressed)'
+              ? 'JPG, JPEG, PNG বা WebP (সর্বোচ্চ ২ মেগাবাইট)'
+              : 'JPG, JPEG, PNG, or WebP (max 2 MB)'
           }}
         </span>
+
+        @if (errorMsg()) {
+          <span class="form-error" role="alert">{{ errorMsg() }}</span>
+        }
       </div>
     </div>
   `,
@@ -55,36 +79,26 @@ import { I18nService } from '../../core/i18n/i18n.service';
         border-radius: 12px;
         background: var(--nbb-surface);
       }
-      .photo-preview-box {
-        width: 72px;
-        height: 72px;
-        border-radius: 50%;
-        overflow: hidden;
-        background: #E2E8F0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
-        border: 2px solid #FFFFFF;
-        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
-      }
-      .photo-thumb {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-      }
-      .photo-placeholder {
-        font-size: 1.65rem;
-      }
       .photo-actions {
         display: flex;
         flex-direction: column;
         align-items: flex-start;
         gap: 6px;
+        flex: 1;
+        min-width: 180px;
+      }
+      .btn-group {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
       }
       .upload-lbl {
         position: relative;
         cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
       }
       .hidden-file {
         display: none;
@@ -92,46 +106,70 @@ import { I18nService } from '../../core/i18n/i18n.service';
     `,
   ],
 })
-export class PhotoPickerComponent {
+export class PhotoPickerComponent implements OnDestroy {
   readonly i18n = inject(I18nService);
+  readonly UploadIcon = Upload;
+  readonly TrashIcon = Trash2;
+
   @Input() value: string | null = null;
-  @Output() valueChange = new EventEmitter<string>();
+  @Input() displayName = '';
+  @Input() uploading = false;
+
+  @Output() fileSelected = new EventEmitter<File>();
+  @Output() removeRequested = new EventEmitter<void>();
+
+  readonly previewUrl = signal<string | null>(null);
+  readonly errorMsg = signal('');
+  private objectUrlToRevoke: string | null = null;
 
   onFileSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
+    input.value = '';
     if (!file) return;
 
-    const reader = new FileReader();
-    reader.onload = () => {
-      const dataUrl = typeof reader.result === 'string' ? reader.result : '';
-      if (!dataUrl) return;
+    this.errorMsg.set('');
+    if (!ALLOWED_TYPES.has(file.type.toLowerCase())) {
+      this.errorMsg.set(
+        this.i18n.locale() === 'bn'
+          ? 'শুধুমাত্র JPG, JPEG, PNG বা WebP ছবি আপলোড করা যাবে।'
+          : 'Only JPG, JPEG, PNG, or WebP files are allowed.',
+      );
+      return;
+    }
 
-      const img = new Image();
-      img.onload = () => {
-        const maxDim = 360;
-        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
-        const width = Math.max(1, Math.round(img.width * scale));
-        const height = Math.max(1, Math.round(img.height * scale));
-        const canvas = document.createElement('canvas');
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        if (ctx) {
-          ctx.drawImage(img, 0, 0, width, height);
-          const compressed = canvas.toDataURL('image/jpeg', 0.82);
-          this.value = compressed;
-          this.valueChange.emit(compressed);
-        }
-      };
-      img.src = dataUrl;
-    };
-    reader.readAsDataURL(file);
-    input.value = '';
+    if (file.size > MAX_SIZE_BYTES) {
+      this.errorMsg.set(
+        this.i18n.locale() === 'bn'
+          ? 'ছবির আকার ২ মেগাবাইটের বেশি হতে পারবে না।'
+          : 'Image size must be 2 MB or less.',
+      );
+      return;
+    }
+
+    this.revokeObjectUrl();
+    const preview = URL.createObjectURL(file);
+    this.objectUrlToRevoke = preview;
+    this.previewUrl.set(preview);
+    this.fileSelected.emit(file);
   }
 
   clear(): void {
-    this.value = '';
-    this.valueChange.emit('');
+    this.errorMsg.set('');
+    this.revokeObjectUrl();
+    this.previewUrl.set(null);
+    this.value = null;
+    this.removeRequested.emit();
+  }
+
+  private revokeObjectUrl(): void {
+    if (this.objectUrlToRevoke) {
+      URL.revokeObjectURL(this.objectUrlToRevoke);
+      this.objectUrlToRevoke = null;
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.revokeObjectUrl();
   }
 }

@@ -1,115 +1,161 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, HostListener, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Globe, LogOut, LucideAngularModule, Menu, ShieldCheck, X } from 'lucide-angular';
 import { I18nService } from '../core/i18n/i18n.service';
 import { AuthService } from '../core/services/auth.service';
 import { BrandLogoComponent } from '../shared/components/brand-logo.component';
+import { ConfirmDialogComponent } from '../shared/components/confirm-dialog.component';
 
 @Component({
   selector: 'app-admin-layout',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, BrandLogoComponent],
+  imports: [
+    RouterOutlet,
+    RouterLink,
+    RouterLinkActive,
+    BrandLogoComponent,
+    ConfirmDialogComponent,
+    LucideAngularModule,
+  ],
   template: `
     <div class="admin-outer">
-      <!-- Top Bar matching Homepage -->
-      <div class="top-bar">
+      <!-- Slim Top Info Bar (matches Homepage visual style on Desktop) -->
+      <div class="top-bar no-print">
         <div class="container top-bar-inner">
-          <span class="top-loc top-loc-full">{{ i18n.t('topLocationBar') }}</span>
-          <span class="top-loc top-loc-short">{{ i18n.t('topLocationShort') }}</span>
+          <span class="top-loc">
+            <span class="top-loc-full">📍 {{ i18n.t('topLocationBar') }}</span>
+            <span class="top-loc-short">📍 {{ i18n.t('topLocationShort') }}</span>
+          </span>
           <div class="top-actions">
-            <a routerLink="/donor/login" class="top-link">{{ i18n.t('navDonorPortal') }}</a>
             <button
               type="button"
               class="lang-switch"
               (click)="i18n.toggleLocale()"
               [attr.aria-label]="i18n.locale() === 'bn' ? 'Switch to English' : 'বাংলায় দেখুন'"
             >
-              {{ i18n.locale() === 'bn' ? 'English' : 'বাংলা' }}
+              <lucide-icon [img]="GlobeIcon" [size]="13" />
+              <span>{{ i18n.locale() === 'bn' ? 'EN' : 'বাং' }}</span>
             </button>
           </div>
         </div>
       </div>
 
-      <!-- Sticky Header matching Homepage -->
-      <header class="site-header">
+      <!-- Compact Responsive Authenticated Header -->
+      <header class="site-header no-print">
         <div class="container header-inner">
-          <a routerLink="/" class="logo-link" aria-label="Nurnagar Blood Bank Home">
-            <app-brand-logo />
-          </a>
+          <div class="header-left">
+            <button
+              type="button"
+              class="icon-btn menu-btn"
+              (click)="toggleSidebar()"
+              [attr.aria-expanded]="sidebarOpen()"
+              [attr.aria-label]="i18n.locale() === 'bn' ? 'মেনু খুলুন' : 'Toggle navigation menu'"
+            >
+              <lucide-icon [img]="sidebarOpen() ? CloseIcon : MenuIcon" [size]="22" />
+            </button>
+            <a routerLink="/admin/dashboard" class="logo-link" aria-label="Nurnagar Blood Bank Admin">
+              <app-brand-logo [compact]="true" />
+            </a>
+          </div>
 
-          <nav class="desktop-nav" aria-label="Primary navigation">
+          <nav class="desktop-nav" aria-label="Public quick links">
             <a routerLink="/">{{ i18n.t('navHome') }}</a>
             <a routerLink="/find-donors">{{ i18n.t('navFindDonors') }}</a>
             <a routerLink="/blood-requests">{{ i18n.t('navRequests') }}</a>
             <a routerLink="/track">{{ i18n.t('navTrackRequest') }}</a>
-            <a routerLink="/register-donor">{{ i18n.t('navRegister') }}</a>
-            <a routerLink="/campaigns">{{ i18n.t('navCampaigns') }}</a>
-            <a routerLink="/about">{{ i18n.t('navAbout') }}</a>
           </nav>
 
           <div class="header-cta">
-            <span class="user-badge">{{ auth.user()?.displayName }}</span>
-            <button type="button" class="btn btn-soft btn-sm" (click)="auth.logout('/admin/login')">
-              {{ i18n.locale() === 'bn' ? 'লগআউট' : 'Logout' }}
-            </button>
+            <div class="desktop-user-pill">
+              <lucide-icon [img]="ShieldIcon" [size]="16" />
+              <span>{{ auth.user()?.displayName }}</span>
+            </div>
             <button
               type="button"
-              class="btn btn-outline btn-sm menu-btn"
-              (click)="sidebarOpen.set(!sidebarOpen())"
+              class="logout-btn"
+              (click)="logoutDialogOpen.set(true)"
+              [attr.aria-label]="i18n.locale() === 'bn' ? 'লগআউট' : 'Logout'"
             >
-              ☰ {{ i18n.locale() === 'bn' ? 'অ্যাডমিন মেনু' : 'Menu' }}
+              <lucide-icon [img]="LogoutIcon" [size]="19" />
+              <span class="logout-text">{{ i18n.locale() === 'bn' ? 'লগআউট' : 'Logout' }}</span>
             </button>
           </div>
         </div>
       </header>
 
       <div class="admin-shell">
-        <aside class="admin-sidebar" [class.open]="sidebarOpen()">
+        @if (sidebarOpen()) {
+          <div class="drawer-backdrop no-print" (click)="closeSidebar()"></div>
+        }
+
+        <aside class="admin-sidebar no-print" [class.open]="sidebarOpen()">
+          <div class="drawer-mobile-head">
+            <div class="drawer-user-info">
+              <div class="drawer-avatar">
+                <lucide-icon [img]="ShieldIcon" [size]="18" />
+              </div>
+              <div class="drawer-user-meta">
+                <div class="drawer-user-name">{{ auth.user()?.displayName || 'Admin' }}</div>
+                <span class="drawer-role-pill">{{ auth.user()?.roles?.[0] || 'ADMIN' }}</span>
+              </div>
+            </div>
+            <button
+              type="button"
+              class="icon-btn"
+              (click)="closeSidebar()"
+              [attr.aria-label]="i18n.locale() === 'bn' ? 'মেনু বন্ধ করুন' : 'Close menu'"
+            >
+              <lucide-icon [img]="CloseIcon" [size]="20" />
+            </button>
+          </div>
+
           <div class="sidebar-top">
             <strong>{{ i18n.locale() === 'bn' ? 'অ্যাডমিন প্যানেল' : 'Admin Portal' }}</strong>
           </div>
+
           <nav class="sidebar-nav" aria-label="Admin navigation">
-            <a routerLink="/admin/dashboard" routerLinkActive="active" (click)="sidebarOpen.set(false)">
+            <a routerLink="/admin/dashboard" routerLinkActive="active" (click)="closeSidebar()">
               {{ i18n.locale() === 'bn' ? 'ড্যাশবোর্ড' : 'Dashboard' }}
             </a>
-            <a routerLink="/admin/donors/pending" routerLinkActive="active" (click)="sidebarOpen.set(false)">
+            <a routerLink="/admin/donors/pending" routerLinkActive="active" (click)="closeSidebar()">
               {{ i18n.locale() === 'bn' ? 'অপেক্ষমাণ রক্তদাতা' : 'Pending Donors' }}
             </a>
-            <a routerLink="/admin/donors" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="sidebarOpen.set(false)">
+            <a routerLink="/admin/donors" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeSidebar()">
               {{ i18n.locale() === 'bn' ? 'সকল রক্তদাতা' : 'All Donors' }}
             </a>
-            <a routerLink="/admin/requests" routerLinkActive="active" (click)="sidebarOpen.set(false)">
+            <a routerLink="/admin/requests" routerLinkActive="active" (click)="closeSidebar()">
               {{ i18n.locale() === 'bn' ? 'রক্তের আবেদন' : 'Blood Requests' }}
             </a>
-            <a routerLink="/admin/tracking" routerLinkActive="active" (click)="sidebarOpen.set(false)">
+            <a routerLink="/admin/tracking" routerLinkActive="active" (click)="closeSidebar()">
               {{ i18n.t('navTracking') }}
             </a>
-            <a routerLink="/admin/donor-assignments" routerLinkActive="active" (click)="sidebarOpen.set(false)">
+            <a routerLink="/admin/donor-assignments" routerLinkActive="active" (click)="closeSidebar()">
               {{ i18n.t('navAssignments') }}
             </a>
-            <a routerLink="/admin/donations" routerLinkActive="active" (click)="sidebarOpen.set(false)">
+            <a routerLink="/admin/donations" routerLinkActive="active" (click)="closeSidebar()">
               {{ i18n.locale() === 'bn' ? 'রক্তদান ইতিহাস' : 'Donations' }}
             </a>
-            <a routerLink="/admin/campaigns" routerLinkActive="active" (click)="sidebarOpen.set(false)">
+            <a routerLink="/admin/campaigns" routerLinkActive="active" (click)="closeSidebar()">
               {{ i18n.locale() === 'bn' ? 'ক্যাম্পেইন' : 'Campaigns' }}
             </a>
-            <a routerLink="/admin/locations" routerLinkActive="active" (click)="sidebarOpen.set(false)">
+            <a routerLink="/admin/locations" routerLinkActive="active" (click)="closeSidebar()">
               {{ i18n.locale() === 'bn' ? 'এলাকা ব্যবস্থাপনা' : 'Locations' }}
             </a>
-            <a routerLink="/admin/reports" routerLinkActive="active" (click)="sidebarOpen.set(false)">
-              {{ i18n.locale() === 'bn' ? 'রিপোর্ট ও পরিসংখ্যান' : 'Reports' }}
+            <a routerLink="/admin/reports" routerLinkActive="active" (click)="closeSidebar()">
+              {{ i18n.t('navReports') }}
             </a>
             @if (auth.isSuperAdmin()) {
-              <a routerLink="/admin/users" routerLinkActive="active" (click)="sidebarOpen.set(false)">
+              <a routerLink="/admin/users" routerLinkActive="active" (click)="closeSidebar()">
                 {{ i18n.locale() === 'bn' ? 'অ্যাডমিন ব্যবহারকারী' : 'Admin Users' }}
               </a>
             }
-            <a routerLink="/admin/settings" routerLinkActive="active" (click)="sidebarOpen.set(false)">
+            <a routerLink="/admin/settings" routerLinkActive="active" (click)="closeSidebar()">
               {{ i18n.locale() === 'bn' ? 'সেটিংস ও কন্টেন্ট' : 'Settings & CMS' }}
             </a>
-            <a routerLink="/admin/audit-logs" routerLinkActive="active" (click)="sidebarOpen.set(false)">
+            <a routerLink="/admin/audit-logs" routerLinkActive="active" (click)="closeSidebar()">
               {{ i18n.locale() === 'bn' ? 'অডিট লগ' : 'Audit Logs' }}
             </a>
-            <a routerLink="/" class="back-site">
+            <a routerLink="/" class="back-site" (click)="closeSidebar()">
               ← {{ i18n.locale() === 'bn' ? 'মূল ওয়েবসাইট' : 'Public Site' }}
             </a>
           </nav>
@@ -121,6 +167,15 @@ import { BrandLogoComponent } from '../shared/components/brand-logo.component';
           </main>
         </div>
       </div>
+
+      <app-confirm-dialog
+        [open]="logoutDialogOpen()"
+        [title]="i18n.locale() === 'bn' ? 'লগআউট নিশ্চিত করুন' : 'Confirm Logout'"
+        [message]="i18n.locale() === 'bn' ? 'আপনি কি অ্যাডমিন পোর্টাল থেকে লগআউট করতে চান?' : 'Are you sure you want to log out of the Admin Portal?'"
+        [confirmLabel]="i18n.locale() === 'bn' ? 'হ্যাঁ, লগআউট' : 'Yes, Logout'"
+        (confirmed)="confirmLogout()"
+        (cancelled)="logoutDialogOpen.set(false)"
+      />
     </div>
   `,
   styles: [
@@ -130,16 +185,19 @@ import { BrandLogoComponent } from '../shared/components/brand-logo.component';
         display: flex;
         flex-direction: column;
         background: var(--nbb-surface);
+        overflow-x: clip;
       }
       .top-bar {
-        background: #1A253A;
+        background: #152B50;
         color: #FFFFFF;
         font-size: 0.78rem;
         padding-block: 5px;
       }
-      @media (min-width: 900px) {
+      @media (min-width: 960px) {
         .top-bar {
-          background: linear-gradient(90deg, #1A253A 0%, #1A253A 68%, #E11D38 68%, #E11D38 100%);
+          background: linear-gradient(90deg, #152B50 0%, #152B50 68%, #D71936 68%, #D71936 100%);
+          font-size: 0.85rem;
+          padding-block: 6px;
         }
       }
       .top-bar-inner {
@@ -147,45 +205,39 @@ import { BrandLogoComponent } from '../shared/components/brand-logo.component';
         align-items: center;
         justify-content: space-between;
         gap: 8px;
-        flex-wrap: nowrap;
       }
       .top-loc {
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-        color: #CBD5E1;
+        color: #E2E8F0;
       }
       .top-loc-full { display: none; }
       .top-loc-short { display: inline; }
-      .top-actions {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        flex-shrink: 0;
-      }
-      .top-link {
-        color: #E2E8F0;
-        font-weight: 600;
-        padding: 4px 6px;
-        white-space: nowrap;
+      @media (min-width: 640px) {
+        .top-loc-full { display: inline; }
+        .top-loc-short { display: none; }
       }
       .lang-switch {
-        min-height: 30px;
+        min-height: 28px;
         padding: 2px 10px;
         border-radius: 7px;
         border: 1px solid rgba(255, 255, 255, 0.35);
-        background: rgba(255, 255, 255, 0.12);
+        background: rgba(255, 255, 255, 0.14);
         color: #FFFFFF;
-        font-size: 0.78rem;
+        font-size: 0.76rem;
         font-weight: 700;
         cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
         white-space: nowrap;
       }
       .site-header {
         position: sticky;
         top: 0;
         z-index: 40;
-        background: rgba(255, 255, 255, 0.97);
+        background: rgba(255, 255, 255, 0.98);
         border-bottom: 1px solid var(--nbb-border);
         backdrop-filter: blur(8px);
       }
@@ -193,46 +245,95 @@ import { BrandLogoComponent } from '../shared/components/brand-logo.component';
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 10px;
-        min-height: 60px;
+        gap: 8px;
+        min-height: 58px;
       }
-      .logo-link { min-width: 0; }
-      @media (min-width: 640px) {
-        .top-bar { font-size: 0.85rem; padding-block: 6px; }
-        .top-loc-full { display: inline; }
-        .top-loc-short { display: none; }
-        .header-inner { min-height: 68px; }
+      .header-left {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+      }
+      .logo-link {
+        display: flex;
+        align-items: center;
+        min-width: 0;
+      }
+      .icon-btn {
+        min-width: 42px;
+        min-height: 42px;
+        border-radius: 10px;
+        border: 1px solid var(--nbb-border);
+        background: #FFFFFF;
+        color: #152B50;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex-shrink: 0;
       }
       .desktop-nav {
         display: none;
         align-items: center;
         gap: 16px;
         font-weight: 700;
-        color: var(--nbb-navy);
+        color: #152B50;
         font-size: 0.92rem;
       }
-      .desktop-nav a:hover { color: var(--nbb-primary); }
+      .desktop-nav a:hover { color: #D71936; }
       .header-cta {
         display: flex;
         align-items: center;
         gap: 8px;
+        flex-shrink: 0;
       }
-      .user-badge {
-        font-weight: 700;
-        color: var(--nbb-navy);
-        font-size: 0.88rem;
+      .desktop-user-pill {
         display: none;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 10px;
+        border-radius: 999px;
+        background: #F1F5F9;
+        color: #152B50;
+        font-size: 0.85rem;
+        font-weight: 700;
       }
+      .logout-btn {
+        min-width: 42px;
+        min-height: 42px;
+        padding: 0 10px;
+        border-radius: 10px;
+        border: 1px solid #FECACA;
+        background: #FCE8EC;
+        color: #D71936;
+        font-weight: 700;
+        font-size: 0.86rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        cursor: pointer;
+      }
+      .logout-text { display: none; }
       @media (min-width: 640px) {
-        .user-badge { display: inline; }
+        .header-inner { min-height: 66px; }
+        .desktop-user-pill { display: inline-flex; }
+        .logout-text { display: inline; }
+        .logout-btn { padding: 0 14px; }
       }
       .admin-shell {
         display: flex;
         flex: 1;
         min-height: 0;
       }
+      .drawer-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.45);
+        z-index: 55;
+      }
       .admin-sidebar {
-        width: 260px;
+        width: min(290px, 84vw);
         background: #FFFFFF;
         border-right: 1px solid var(--nbb-border);
         padding: 16px;
@@ -247,11 +348,58 @@ import { BrandLogoComponent } from '../shared/components/brand-logo.component';
         overflow-y: auto;
         box-shadow: var(--nbb-shadow-md);
       }
+      .drawer-mobile-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding-bottom: 12px;
+        margin-bottom: 12px;
+        border-bottom: 1px solid var(--nbb-border);
+      }
+      .drawer-user-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+      .drawer-avatar {
+        width: 38px;
+        height: 38px;
+        border-radius: 999px;
+        background: #FCE8EC;
+        color: #D71936;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+      .drawer-user-meta {
+        min-width: 0;
+      }
+      .drawer-user-name {
+        font-weight: 800;
+        color: #152B50;
+        font-size: 0.92rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .drawer-role-pill {
+        display: inline-block;
+        font-size: 0.7rem;
+        font-weight: 800;
+        background: #152B50;
+        color: #FFFFFF;
+        padding: 1px 7px;
+        border-radius: 999px;
+      }
       .sidebar-top {
+        display: none;
         padding-bottom: 12px;
         border-bottom: 1px solid var(--nbb-border);
         margin-bottom: 12px;
-        color: var(--nbb-navy);
+        color: #152B50;
       }
       .sidebar-nav {
         display: flex;
@@ -259,21 +407,21 @@ import { BrandLogoComponent } from '../shared/components/brand-logo.component';
         gap: 4px;
       }
       .sidebar-nav a {
-        min-height: 44px;
+        min-height: 46px;
         display: flex;
         align-items: center;
         padding: 8px 12px;
         border-radius: 10px;
         font-weight: 700;
-        color: var(--nbb-navy);
-        font-size: 0.925rem;
+        color: #152B50;
+        font-size: 0.92rem;
       }
       .sidebar-nav a.active {
-        background: var(--nbb-primary-soft);
-        color: var(--nbb-primary);
+        background: #FCE8EC;
+        color: #D71936;
       }
       .sidebar-nav a.back-site {
-        margin-top: 12px;
+        margin-top: 10px;
         border-top: 1px solid var(--nbb-border);
         padding-top: 14px;
         color: var(--nbb-text-muted);
@@ -283,18 +431,23 @@ import { BrandLogoComponent } from '../shared/components/brand-logo.component';
         min-width: 0;
       }
       .admin-content {
-        padding: 20px;
+        padding: 16px;
       }
       @media (min-width: 960px) {
+        .admin-content { padding: 22px; }
         .desktop-nav { display: flex; }
+        .menu-btn,
+        .drawer-mobile-head,
+        .drawer-backdrop { display: none !important; }
+        .sidebar-top { display: block; }
         .admin-sidebar {
           display: block;
+          width: 256px;
           position: sticky;
-          top: 68px;
-          height: calc(100vh - 68px);
+          top: 66px;
+          height: calc(100vh - 66px);
           overflow-y: auto;
         }
-        .menu-btn { display: none; }
       }
     `,
   ],
@@ -302,5 +455,33 @@ import { BrandLogoComponent } from '../shared/components/brand-logo.component';
 export class AdminLayoutComponent {
   readonly i18n = inject(I18nService);
   readonly auth = inject(AuthService);
+
+  readonly MenuIcon = Menu;
+  readonly CloseIcon = X;
+  readonly LogoutIcon = LogOut;
+  readonly GlobeIcon = Globe;
+  readonly ShieldIcon = ShieldCheck;
+
   readonly sidebarOpen = signal(false);
+  readonly logoutDialogOpen = signal(false);
+
+  toggleSidebar(): void {
+    this.sidebarOpen.set(!this.sidebarOpen());
+  }
+
+  closeSidebar(): void {
+    this.sidebarOpen.set(false);
+  }
+
+  confirmLogout(): void {
+    this.logoutDialogOpen.set(false);
+    this.auth.logout('/admin/login');
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    if (this.sidebarOpen()) {
+      this.sidebarOpen.set(false);
+    }
+  }
 }

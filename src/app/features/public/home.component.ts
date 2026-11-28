@@ -1,6 +1,7 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { LucideAngularModule, Search } from 'lucide-angular';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { DhakaDatePipe } from '../../core/pipes/dhaka-date.pipe';
 import { HomePayload } from '../../core/models/api.models';
@@ -19,6 +20,7 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
   imports: [
     RouterLink,
     FormsModule,
+    LucideAngularModule,
     LocationCascadeComponent,
     StatusBadgeComponent,
     StateFeedbackComponent,
@@ -32,30 +34,31 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
         <h1 class="hero-title">{{ i18n.t('heroTitle') }}</h1>
         <p class="hero-subtitle">{{ i18n.t('heroSubtitle') }}</p>
 
-        <!-- Floating Search Card -->
+        <!-- Floating Search Card (Mobile order: 1. Blood Group, 2. Division, 3. District, 4. Upazila, 5. Search Donor button) -->
         <div class="card hero-search-card">
           <form class="quick-form" (ngSubmit)="submitQuickSearch()">
-            <div class="hero-search-top">
-              <div class="form-group bg-select-group">
-                <label class="form-label" for="home-bg">{{ i18n.t('bloodGroup') }}</label>
-                <select id="home-bg" class="form-control" [(ngModel)]="selectedBloodGroupId" name="bloodGroupId">
-                  <option value="">{{ i18n.t('selectBloodGroup') }}</option>
-                  @for (bg of data()?.bloodGroups ?? []; track bg.id) {
-                    <option [value]="bg.id">{{ bg.code }} — {{ i18n.pick(bg.nameBn, bg.nameEn) }}</option>
-                  }
-                </select>
-              </div>
-              <button type="submit" class="btn btn-primary hero-search-btn">
-                🔍 {{ i18n.t('searchNow') }}
-              </button>
+            <div class="form-group bg-select-group">
+              <label class="form-label" for="home-bg">{{ i18n.t('bloodGroup') }}</label>
+              <select id="home-bg" class="form-control" [(ngModel)]="selectedBloodGroupId" name="bloodGroupId">
+                <option value="">{{ i18n.t('selectBloodGroup') }}</option>
+                @for (bg of data()?.bloodGroups ?? []; track bg.id) {
+                  <option [value]="bg.id">{{ bg.code }} — {{ i18n.pick(bg.nameBn, bg.nameEn) }}</option>
+                }
+              </select>
             </div>
 
-            <app-location-cascade
-              idPrefix="home-loc"
-              [allowAllBangladesh]="true"
-              [defaultToShyamnagar]="true"
-              (selectionChange)="onLocationChange($event)"
-            />
+            <div class="hero-loc-wrap">
+              <app-location-cascade
+                idPrefix="home-loc"
+                [defaultToShyamnagar]="true"
+                (selectionChange)="onLocationChange($event)"
+              />
+            </div>
+
+            <button type="submit" class="btn btn-primary hero-search-btn">
+              <lucide-icon [img]="SearchIcon" [size]="18" />
+              <span>{{ i18n.t('searchNow') }}</span>
+            </button>
           </form>
         </div>
       </div>
@@ -110,9 +113,6 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
                 : 'Select a blood group below to view verified available donors'
             }}
           </p>
-          @if (data()?.statistics?.isDemoEnvironment) {
-            <span class="pill pill-warning demo-center-pill">{{ i18n.t('demoDataBadge') }}</span>
-          }
         </div>
 
         @if (loading() || error()) {
@@ -454,24 +454,47 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
         border-radius: 16px;
         box-shadow: 0 18px 40px rgba(8, 15, 36, 0.35);
       }
-      .hero-search-top {
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-        margin-bottom: 12px;
+      .quick-form {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 14px;
       }
       .bg-select-group {
         margin-bottom: 0;
-        flex: 1;
+      }
+      .hero-loc-wrap {
+        min-width: 0;
       }
       .hero-search-btn {
+        width: 100%;
         min-height: 48px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
         white-space: nowrap;
+        margin-top: 2px;
       }
       @media (min-width: 768px) {
-        .hero-search-top {
-          flex-direction: row;
-          align-items: flex-end;
+        .quick-form {
+          grid-template-columns: 1fr auto;
+          grid-template-areas:
+            'bg btn'
+            'loc loc';
+          align-items: end;
+          gap: 14px;
+        }
+        .bg-select-group {
+          grid-area: bg;
+        }
+        .hero-loc-wrap {
+          grid-area: loc;
+        }
+        .hero-search-btn {
+          grid-area: btn;
+          width: auto;
+          min-width: 190px;
+          margin-top: 0;
         }
       }
       .split-cta-section {
@@ -780,6 +803,7 @@ export class HomeComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly seo = inject(SeoService);
   readonly i18n = inject(I18nService);
+  readonly SearchIcon = Search;
 
   readonly data = signal<HomePayload | null>(null);
   readonly loading = signal(true);

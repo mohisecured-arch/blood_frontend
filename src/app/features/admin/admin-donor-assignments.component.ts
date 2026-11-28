@@ -8,11 +8,12 @@ import { ApiService } from '../../core/services/api.service';
 import { PaginationComponent } from '../../shared/components/pagination.component';
 import { StateFeedbackComponent } from '../../shared/components/state-feedback.component';
 import { StatusBadgeComponent } from '../../shared/components/status-badge.component';
+import { DonorAvatarComponent } from '../../shared/components/donor-avatar.component';
 
 @Component({
   selector: 'app-admin-donor-assignments',
   standalone: true,
-  imports: [FormsModule, RouterLink, PaginationComponent, StateFeedbackComponent, StatusBadgeComponent, DhakaDatePipe],
+  imports: [FormsModule, RouterLink, PaginationComponent, StateFeedbackComponent, StatusBadgeComponent, DonorAvatarComponent, DhakaDatePipe],
   template: `
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1rem;">
       <h1 class="section-title" style="margin:0;">
@@ -77,9 +78,7 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
                 <tr>
                   <td>
                     <div style="display:flex; gap:0.5rem; align-items:center;">
-                      @if (a.donor?.photoUrl) {
-                        <img [src]="a.donor.photoUrl" [alt]="a.donor.fullName" style="width:36px; height:36px; border-radius:999px; object-fit:cover;" />
-                      }
+                      <app-donor-avatar [src]="a.donor?.photoUrl" [name]="a.donor?.fullName || ''" [size]="36" />
                       <div>
                         <strong>{{ a.donor?.fullName }}</strong>
                         <div style="font-size:0.82rem; color:var(--nbb-muted);">{{ a.donor?.phoneE164 }} · {{ a.donor?.bloodGroup?.code }}</div>
