@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: nurnagar-blood-bank-web
+    runtime: node
+    region: singapore
+    plan: free
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: node dist/frontend/server/server.mjs
+    healthCheckPath: /
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: API_PROXY_ORIGIN
+        value: https://blood-backend-o3mh.onrender.com
+      - key: NG_ALLOWED_HOSTS
+        value: '*.onrender.com,localhost,127.0.0.1'
