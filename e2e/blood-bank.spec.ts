@@ -13,10 +13,16 @@ test.describe('Nurnagar Blood Bank E2E & Mobile Responsive Flows', () => {
     expect(searchBoxText).not.toContain('All Bangladesh');
     expect(searchBoxText).not.toContain('সমগ্র বাংলাদেশ');
 
-    // Verify no horizontal overflow at 320px mobile width
-    await page.setViewportSize({ width: 320, height: 640 });
-    const hasOverflow320 = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
-    expect(hasOverflow320).toBe(false);
+    // Verify zero horizontal overflow across 320px, 375px, 768px, and 1280px viewports
+    const originalViewport = page.viewportSize() || { width: 1280, height: 800 };
+    for (const width of [320, 375, 768, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth + 1,
+      );
+      expect(overflow).toBe(false);
+    }
+    await page.setViewportSize(originalViewport);
 
     // Toggle language from Bangla to English and back
     const langBtn = page.getByRole('button', { name: /Switch to English/i });

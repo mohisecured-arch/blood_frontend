@@ -198,14 +198,17 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
       <section class="section about-pink-section" aria-labelledby="about-heading">
         <div class="container about-split-grid">
           <div class="about-photo-wrap">
-            <img
-              src="/images/donor-community.jpg"
-              width="640"
-              height="420"
-              alt="নুরনগর ব্লাড ব্যাংক স্বেচ্ছাসেবী রক্তদাতা ও স্বাস্থ্যকর্মী"
-              class="about-photo"
-              loading="lazy"
-            />
+            <picture>
+              <source srcset="/images/donor-community.webp" type="image/webp" />
+              <img
+                src="/images/donor-community.jpg"
+                width="640"
+                height="420"
+                alt="নুরনগর ব্লাড ব্যাংক স্বেচ্ছাসেবী রক্তদাতা ও স্বাস্থ্যকর্মী"
+                class="about-photo"
+                loading="lazy"
+              />
+            </picture>
           </div>
           <div class="about-copy-wrap">
             <h2 id="about-heading" class="section-title">
@@ -333,7 +336,7 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
             @for (camp of data()!.campaigns; track camp.id) {
               <article class="card">
                 <img
-                  [src]="camp.imageUrl || '/images/campaign-rural-camp.jpg'"
+                  [src]="camp.imageUrl || '/images/campaign-rural-camp.webp'"
                   width="480"
                   height="270"
                   [alt]="i18n.pick(camp.titleBn, camp.titleEn)"
@@ -408,9 +411,13 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
   styles: [
     `
       .hero-section {
-        background:
+        background-color: #0F172E;
+        background-image:
           linear-gradient(rgba(15, 23, 46, 0.78), rgba(15, 23, 46, 0.84)),
-          url('/images/hero-donation.jpg') center/cover no-repeat;
+          url('/images/hero-donation.webp');
+        background-position: center;
+        background-size: cover;
+        background-repeat: no-repeat;
         color: #FFFFFF;
         padding-top: 48px;
         padding-bottom: 64px;
@@ -654,9 +661,13 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
         flex-shrink: 0;
       }
       .stats-banner {
-        background:
+        background-color: #BE122E;
+        background-image:
           linear-gradient(rgba(190, 18, 46, 0.90), rgba(145, 12, 36, 0.92)),
-          url('/images/campaign-rural-camp.jpg') center/cover no-repeat;
+          url('/images/campaign-rural-camp.webp');
+        background-position: center;
+        background-size: cover;
+        background-repeat: no-repeat;
         color: #FFFFFF;
         padding-block: 48px;
       }

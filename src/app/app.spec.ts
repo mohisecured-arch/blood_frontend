@@ -1,9 +1,13 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { App } from './app';
 import { I18nService } from './core/i18n/i18n.service';
 import { ApiService } from './core/services/api.service';
+import { AuthService } from './core/services/auth.service';
+import { AdminLayoutComponent } from './layouts/admin-layout.component';
+import { DonorLayoutComponent } from './layouts/donor-layout.component';
 import { DonorAvatarComponent } from './shared/components/donor-avatar.component';
 import { ConfirmDialogComponent } from './shared/components/confirm-dialog.component';
 import { HomeComponent } from './features/public/home.component';
@@ -117,5 +121,92 @@ describe('UI Components & Production Guardrails', () => {
     expect(bgIndex).toBeGreaterThanOrEqual(0);
     expect(locIndex).toBeGreaterThan(bgIndex);
     expect(btnIndex).toBeGreaterThan(locIndex);
+  });
+
+  it('AdminLayoutComponent toggles mobile drawer, displays user/role, closes on nav click, and confirms logout', async () => {
+    let loggedOutRedirect: string | undefined;
+    const authStub = {
+      user: signal({ id: 'u1', displayName: 'Nurnagar Admin', roles: ['SUPER_ADMIN'] }),
+      isSuperAdmin: () => true,
+      logout: (redirect: string) => {
+        loggedOutRedirect = redirect;
+      },
+    };
+
+    await TestBed.configureTestingModule({
+      imports: [AdminLayoutComponent],
+      providers: [
+        provideRouter([{ path: '**', children: [] }]),
+        { provide: AuthService, useValue: authStub },
+      ],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(AdminLayoutComponent);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const menuBtn = el.querySelector('button.menu-btn') as HTMLButtonElement;
+    const logoutBtn = el.querySelector('button.logout-btn') as HTMLButtonElement;
+    expect(menuBtn).toBeTruthy();
+    expect(logoutBtn).toBeTruthy();
+
+    menuBtn.click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.sidebarOpen()).toBe(true);
+    expect(el.querySelector('.drawer-mobile-head')?.textContent).toContain('Nurnagar Admin');
+    expect(el.querySelector('.drawer-mobile-head')?.textContent).toContain('SUPER_ADMIN');
+
+    (el.querySelector('.sidebar-nav a') as HTMLAnchorElement).click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(fixture.componentInstance.sidebarOpen()).toBe(false);
+
+    logoutBtn.click();
+    fixture.detectChanges();
+    expect(el.querySelector('[role="dialog"]')).toBeTruthy();
+    const dlgBtns = el.querySelectorAll('.dlg-actions button');
+    (dlgBtns[1] as HTMLButtonElement).click();
+    expect(loggedOutRedirect).toBe('/admin/login');
+  });
+
+  it('DonorLayoutComponent toggles mobile drawer, displays user/role, and confirms logout', async () => {
+    let loggedOutRedirect: string | undefined;
+    const authStub = {
+      user: signal({ id: 'u2', displayName: 'Karim Donor', roles: ['DONOR'] }),
+      isSuperAdmin: () => false,
+      logout: (redirect: string) => {
+        loggedOutRedirect = redirect;
+      },
+    };
+
+    await TestBed.configureTestingModule({
+      imports: [DonorLayoutComponent],
+      providers: [
+        provideRouter([{ path: '**', children: [] }]),
+        { provide: AuthService, useValue: authStub },
+      ],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(DonorLayoutComponent);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const menuBtn = el.querySelector('button.menu-btn') as HTMLButtonElement;
+    menuBtn.click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.drawerOpen()).toBe(true);
+    expect(el.querySelector('.mobile-drawer')?.textContent).toContain('Karim Donor');
+    expect(el.querySelector('.mobile-drawer')?.textContent).toContain('DONOR');
+
+    (el.querySelector('.drawer-nav a') as HTMLAnchorElement).click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(fixture.componentInstance.drawerOpen()).toBe(false);
+
+    (el.querySelector('button.logout-btn') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    const dlgBtns = el.querySelectorAll('.dlg-actions button');
+    (dlgBtns[1] as HTMLButtonElement).click();
+    expect(loggedOutRedirect).toBe('/donor/login');
   });
 });

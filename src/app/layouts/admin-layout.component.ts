@@ -44,15 +44,6 @@ import { ConfirmDialogComponent } from '../shared/components/confirm-dialog.comp
       <header class="site-header no-print">
         <div class="container header-inner">
           <div class="header-left">
-            <button
-              type="button"
-              class="icon-btn menu-btn"
-              (click)="toggleSidebar()"
-              [attr.aria-expanded]="sidebarOpen()"
-              [attr.aria-label]="i18n.locale() === 'bn' ? 'মেনু খুলুন' : 'Toggle navigation menu'"
-            >
-              <lucide-icon [img]="sidebarOpen() ? CloseIcon : MenuIcon" [size]="22" />
-            </button>
             <a routerLink="/admin/dashboard" class="logo-link" aria-label="Nurnagar Blood Bank Admin">
               <app-brand-logo [compact]="true" />
             </a>
@@ -70,6 +61,15 @@ import { ConfirmDialogComponent } from '../shared/components/confirm-dialog.comp
               <lucide-icon [img]="ShieldIcon" [size]="16" />
               <span>{{ auth.user()?.displayName }}</span>
             </div>
+            <button
+              type="button"
+              class="icon-btn menu-btn"
+              (click)="toggleSidebar()"
+              [attr.aria-expanded]="sidebarOpen()"
+              [attr.aria-label]="i18n.locale() === 'bn' ? 'মেনু খুলুন' : 'Toggle navigation menu'"
+            >
+              <lucide-icon [img]="sidebarOpen() ? CloseIcon : MenuIcon" [size]="22" />
+            </button>
             <button
               type="button"
               class="logout-btn"

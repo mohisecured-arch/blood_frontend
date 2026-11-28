@@ -16,14 +16,17 @@ import { StateFeedbackComponent } from '../../shared/components/state-feedback.c
         <app-state-feedback [loading]="loading()" [error]="error()" (retry)="load()" />
         @if (content(); as c) {
           <div class="card">
-            <img
-              src="/images/guide-safe-blood.jpg"
-              width="800"
-              height="450"
-              alt="নিরাপদ রক্তদান নির্দেশিকা"
-              class="guide-banner"
-              loading="lazy"
-            />
+            <picture>
+              <source srcset="/images/guide-safe-blood.webp" type="image/webp" />
+              <img
+                src="/images/guide-safe-blood.jpg"
+                width="800"
+                height="450"
+                alt="নিরাপদ রক্তদান নির্দেশিকা"
+                class="guide-banner"
+                loading="lazy"
+              />
+            </picture>
             <h1 class="section-title">{{ i18n.pick(c.titleBn, c.titleEn) }}</h1>
             <p class="guide-body">{{ i18n.pick(c.bodyBn, c.bodyEn) }}</p>
             <div class="grid grid-4 guide-cards">

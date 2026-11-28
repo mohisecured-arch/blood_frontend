@@ -22,15 +22,6 @@ import { ConfirmDialogComponent } from '../shared/components/confirm-dialog.comp
       <header class="portal-header no-print">
         <div class="container portal-header-inner">
           <div class="header-left">
-            <button
-              type="button"
-              class="icon-btn menu-btn"
-              (click)="toggleDrawer()"
-              [attr.aria-expanded]="drawerOpen()"
-              [attr.aria-label]="i18n.locale() === 'bn' ? 'মেনু খুলুন' : 'Toggle navigation menu'"
-            >
-              <lucide-icon [img]="drawerOpen() ? CloseIcon : MenuIcon" [size]="22" />
-            </button>
             <a routerLink="/donor/dashboard" class="logo-link" aria-label="Nurnagar Blood Bank Donor Portal">
               <app-brand-logo [compact]="true" />
             </a>
@@ -50,6 +41,16 @@ import { ConfirmDialogComponent } from '../shared/components/confirm-dialog.comp
             >
               <lucide-icon [img]="GlobeIcon" [size]="16" />
               <span>{{ i18n.locale() === 'bn' ? 'EN' : 'বাং' }}</span>
+            </button>
+
+            <button
+              type="button"
+              class="icon-btn menu-btn"
+              (click)="toggleDrawer()"
+              [attr.aria-expanded]="drawerOpen()"
+              [attr.aria-label]="i18n.locale() === 'bn' ? 'মেনু খুলুন' : 'Toggle navigation menu'"
+            >
+              <lucide-icon [img]="drawerOpen() ? CloseIcon : MenuIcon" [size]="22" />
             </button>
 
             <button
