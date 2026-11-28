@@ -266,6 +266,7 @@ export class DonorProfileComponent implements OnInit {
     this.api.uploadFile<{ photoUrl: string }>('/donor/profile/photo', file, 'file').subscribe({
       next: (res) => {
         this.photoUrl = res.photoUrl ?? '';
+        this.auth.updateSessionUser({ photoUrl: res.photoUrl ?? null });
         this.uploadingPhoto.set(false);
         this.profileSaved.set(true);
       },
@@ -282,6 +283,7 @@ export class DonorProfileComponent implements OnInit {
     this.api.delete('/donor/profile/photo').subscribe({
       next: () => {
         this.photoUrl = '';
+        this.auth.updateSessionUser({ photoUrl: null });
         this.uploadingPhoto.set(false);
         this.profileSaved.set(true);
       },

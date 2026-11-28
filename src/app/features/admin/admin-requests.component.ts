@@ -5,13 +5,14 @@ import { I18nService } from '../../core/i18n/i18n.service';
 import { PaginationMeta } from '../../core/models/api.models';
 import { DhakaDatePipe } from '../../core/pipes/dhaka-date.pipe';
 import { ApiService } from '../../core/services/api.service';
+import { PaginationComponent } from '../../shared/components/pagination.component';
 import { StateFeedbackComponent } from '../../shared/components/state-feedback.component';
 import { StatusBadgeComponent } from '../../shared/components/status-badge.component';
 
 @Component({
   selector: 'app-admin-requests',
   standalone: true,
-  imports: [FormsModule, RouterLink, StatusBadgeComponent, StateFeedbackComponent, DhakaDatePipe],
+  imports: [FormsModule, RouterLink, PaginationComponent, StatusBadgeComponent, StateFeedbackComponent, DhakaDatePipe],
   template: `
     <h1 class="section-title">{{ i18n.locale() === 'bn' ? 'রক্তের আবেদন ব্যবস্থাপনা' : 'Blood Request Management' }}</h1>
 
@@ -62,13 +63,16 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
                 <td><app-status-badge [status]="r.trackingStage || r.status" /></td>
                 <td><app-status-badge [status]="r.status" /></td>
                 <td>
-                  <a [routerLink]="['/admin/requests', r.id]" class="btn btn-outline btn-sm">Manage</a>
+                  <a [routerLink]="['/admin/requests', r.id]" class="btn btn-outline btn-sm">
+                    {{ i18n.locale() === 'bn' ? 'দাতা নির্ধারণ ও বিস্তারিত' : 'Assign Donors & Details' }}
+                  </a>
                 </td>
               </tr>
             }
           </tbody>
         </table>
       </div>
+      <app-pagination [meta]="meta()" (pageChange)="load($event)" />
     }
   `,
   styles: [

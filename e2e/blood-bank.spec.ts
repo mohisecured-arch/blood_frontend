@@ -85,6 +85,21 @@ test.describe('Nurnagar Blood Bank E2E & Mobile Responsive Flows', () => {
     await expect(page.locator('#rb-urgency')).toBeVisible();
   });
 
+  test('key public and login routes have zero horizontal overflow across 320px, 375px, 768px, and 1280px', async ({
+    page,
+  }) => {
+    for (const route of ['/find-donors', '/register-donor', '/request-blood', '/donor/login', '/admin/login']) {
+      await page.goto(route);
+      for (const width of [320, 375, 768, 1280]) {
+        await page.setViewportSize({ width, height: 800 });
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth > window.innerWidth + 1,
+        );
+        expect(overflow, `Overflow detected on ${route} at ${width}px`).toBe(false);
+      }
+    }
+  });
+
   test('unauthenticated user visiting admin dashboard redirects to /admin/login', async ({
     page,
   }) => {

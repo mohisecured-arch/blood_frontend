@@ -222,7 +222,16 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
         }
 
         <!-- Eligible Same-Blood-Group Donor Searchable Dropdown -->
-        <div class="assign-panel">
+        @if (r.status === 'FULFILLED' || r.status === 'CANCELLED' || r.status === 'REJECTED' || r.status === 'EXPIRED') {
+          <div class="alert alert-info">
+            {{
+              i18n.locale() === 'bn'
+                ? 'এই আবেদনটি চূড়ান্ত/বন্ধ অবস্থায় রয়েছে, তাই নতুন রক্তদাতা নির্ধারণ বন্ধ আছে।'
+                : 'This application is closed (' + r.status + '), so new donor assignments are disabled.'
+            }}
+          </div>
+        } @else {
+          <div class="assign-panel">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.75rem;">
             <h3 style="margin:0; display:flex; align-items:center; gap:6px;">
               <lucide-icon [img]="UserCheckIcon" [size]="18" />
@@ -240,12 +249,17 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
           </div>
 
           @if (r.status === 'PENDING') {
-            <div class="alert alert-warning" style="margin-bottom:0.85rem;">
-              {{
-                i18n.locale() === 'bn'
-                  ? 'আবেদনটি এখনো অ্যাডমিন অনুমোদিত নয়। উপরে "যাচাই ও অনুমোদন" ক্লিক করে অথবা "অনুমোদনসহ নির্ধারণ" টিক দিয়ে রক্তদাতা যুক্ত করুন।'
-                  : 'Request is still PENDING. Approve the request above before assigning donors, or check auto-approve/publish below.'
-              }}
+            <div class="alert alert-warning" style="margin-bottom:0.85rem; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.5rem;">
+              <span>
+                {{
+                  i18n.locale() === 'bn'
+                    ? 'প্রথমে আবেদনটি অনুমোদন করুন, তারপর যোগ্য রক্তদাতা নির্ধারণ করুন।'
+                    : 'Approve the application first, or tick publish/approve below to assign eligible donors.'
+                }}
+              </span>
+              <button type="button" class="btn btn-primary btn-sm" (click)="transition('verify')" [disabled]="busy()">
+                {{ i18n.locale() === 'bn' ? 'এখনই অনুমোদন করুন' : 'Approve Request Now' }}
+              </button>
             </div>
           }
 
@@ -345,6 +359,7 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
             </button>
           </div>
         </div>
+        }
       </div>
 
       <!-- Admin Confirm Blood Receipt + Manual Stage Override -->
@@ -679,6 +694,7 @@ export class AdminRequestDetailComponent implements OnInit {
         this.busy.set(false);
         this.feedbackMsg.set(`Request ${action} completed.`);
         this.load();
+        this.loadEligibleDonors(1);
       },
       error: (err) => {
         this.busy.set(false);

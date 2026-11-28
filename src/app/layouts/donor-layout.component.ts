@@ -5,6 +5,7 @@ import { I18nService } from '../core/i18n/i18n.service';
 import { AuthService } from '../core/services/auth.service';
 import { BrandLogoComponent } from '../shared/components/brand-logo.component';
 import { ConfirmDialogComponent } from '../shared/components/confirm-dialog.component';
+import { DonorAvatarComponent } from '../shared/components/donor-avatar.component';
 
 @Component({
   selector: 'app-donor-layout',
@@ -15,6 +16,7 @@ import { ConfirmDialogComponent } from '../shared/components/confirm-dialog.comp
     RouterLinkActive,
     BrandLogoComponent,
     ConfirmDialogComponent,
+    DonorAvatarComponent,
     LucideAngularModule,
   ],
   template: `
@@ -72,9 +74,11 @@ import { ConfirmDialogComponent } from '../shared/components/confirm-dialog.comp
         <aside class="mobile-drawer no-print" aria-label="Mobile donor navigation">
           <div class="drawer-head">
             <div class="drawer-user">
-              <span class="drawer-avatar">
-                <lucide-icon [img]="UserIcon" [size]="18" />
-              </span>
+              <app-donor-avatar
+                [src]="auth.user()?.photoUrl"
+                [name]="auth.user()?.displayName || 'Donor'"
+                [size]="38"
+              />
               <div class="drawer-user-meta">
                 <div class="drawer-user-name">{{ auth.user()?.displayName || 'Donor' }}</div>
                 <span class="drawer-role-pill">{{ auth.user()?.roles?.[0] || 'DONOR' }}</span>
@@ -184,24 +188,27 @@ import { ConfirmDialogComponent } from '../shared/components/confirm-dialog.comp
       .header-left {
         display: flex;
         align-items: center;
-        gap: 8px;
+        gap: 6px;
+        flex: 1;
         min-width: 0;
+        overflow: hidden;
       }
       .logo-link {
         display: flex;
         align-items: center;
         min-width: 0;
+        max-width: 100%;
       }
       .portal-actions {
         display: flex;
         align-items: center;
-        gap: 6px;
+        gap: 5px;
         flex-shrink: 0;
       }
       .icon-btn {
-        min-width: 40px;
-        min-height: 40px;
-        border-radius: 10px;
+        min-width: 36px;
+        min-height: 36px;
+        border-radius: 9px;
         border: 1px solid var(--nbb-border);
         background: #FFFFFF;
         color: #152B50;
@@ -210,11 +217,12 @@ import { ConfirmDialogComponent } from '../shared/components/confirm-dialog.comp
         justify-content: center;
         gap: 4px;
         cursor: pointer;
-        padding: 0 8px;
+        padding: 0 7px;
       }
       .lang-btn {
-        font-size: 0.78rem;
+        font-size: 0.72rem;
         font-weight: 700;
+        padding: 0 6px;
       }
       .desktop-user-pill {
         display: none;

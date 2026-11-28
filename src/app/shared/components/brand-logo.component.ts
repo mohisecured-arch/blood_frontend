@@ -44,20 +44,23 @@ import { I18nService } from '../../core/i18n/i18n.service';
       }
       .nbb-brand-icon {
         flex-shrink: 0;
-        width: 34px;
-        height: 34px;
+        width: 30px;
+        height: 30px;
       }
       .nbb-brand-text {
         display: flex;
         flex-direction: column;
         line-height: 1.2;
         min-width: 0;
+        overflow: hidden;
       }
       .nbb-brand-name {
         font-weight: 800;
-        font-size: 0.98rem;
+        font-size: clamp(0.84rem, 3.6vw, 1.06rem);
         color: var(--nbb-navy);
         white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
       .nbb-brand-tag {
         display: none;
@@ -66,13 +69,16 @@ import { I18nService } from '../../core/i18n/i18n.service';
         color: var(--nbb-primary);
         white-space: nowrap;
       }
+      @media (min-width: 420px) {
+        .nbb-brand-icon {
+          width: 34px;
+          height: 34px;
+        }
+      }
       @media (min-width: 520px) {
         .nbb-brand-icon {
           width: 40px;
           height: 40px;
-        }
-        .nbb-brand-name {
-          font-size: 1.06rem;
         }
         .nbb-brand-tag {
           display: block;

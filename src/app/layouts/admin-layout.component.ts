@@ -252,16 +252,19 @@ import { ConfirmDialogComponent } from '../shared/components/confirm-dialog.comp
         display: flex;
         align-items: center;
         gap: 8px;
+        flex: 1;
         min-width: 0;
+        overflow: hidden;
       }
       .logo-link {
         display: flex;
         align-items: center;
         min-width: 0;
+        max-width: 100%;
       }
       .icon-btn {
-        min-width: 42px;
-        min-height: 42px;
+        min-width: 38px;
+        min-height: 38px;
         border-radius: 10px;
         border: 1px solid var(--nbb-border);
         background: #FFFFFF;
