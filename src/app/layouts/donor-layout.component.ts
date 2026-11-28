@@ -102,7 +102,7 @@ import { DonorAvatarComponent } from '../shared/components/donor-avatar.componen
               {{ i18n.t('navAssignedRequests') }}
             </a>
             <a routerLink="/donor/profile" routerLinkActive="active" (click)="closeDrawer()">
-              {{ i18n.locale() === 'bn' ? 'প্রোফাইল ও ছবি' : 'Profile & Photo' }}
+              {{ i18n.locale() === 'bn' ? 'প্রোফাইল ও পাসওয়ার্ড' : 'Profile & Security' }}
             </a>
             <a routerLink="/donor/availability" routerLinkActive="active" (click)="closeDrawer()">
               {{ i18n.locale() === 'bn' ? 'প্রস্তুতি ও সময়সূচি' : 'Availability & Schedule' }}
@@ -133,7 +133,7 @@ import { DonorAvatarComponent } from '../shared/components/donor-avatar.componen
             {{ i18n.t('navAssignedRequests') }}
           </a>
           <a routerLink="/donor/profile" routerLinkActive="active">
-            {{ i18n.locale() === 'bn' ? 'প্রোফাইল ও ছবি' : 'Profile & Photo' }}
+            {{ i18n.locale() === 'bn' ? 'প্রোফাইল ও পাসওয়ার্ড' : 'Profile & Security' }}
           </a>
           <a routerLink="/donor/availability" routerLinkActive="active">
             {{ i18n.locale() === 'bn' ? 'প্রস্তুতি ও সময়সূচি' : 'Availability & Schedule' }}

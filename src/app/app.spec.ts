@@ -8,6 +8,7 @@ import { ApiService } from './core/services/api.service';
 import { AuthService } from './core/services/auth.service';
 import { AdminLayoutComponent } from './layouts/admin-layout.component';
 import { DonorLayoutComponent } from './layouts/donor-layout.component';
+import { DonorLoginComponent } from './features/donor/donor-login.component';
 import { DonorAvatarComponent } from './shared/components/donor-avatar.component';
 import { ConfirmDialogComponent } from './shared/components/confirm-dialog.component';
 import { HomeComponent } from './features/public/home.component';
@@ -208,5 +209,22 @@ describe('UI Components & Production Guardrails', () => {
     const dlgBtns = el.querySelectorAll('.dlg-actions button');
     (dlgBtns[1] as HTMLButtonElement).click();
     expect(loggedOutRedirect).toBe('/donor/login');
+  });
+
+  it('DonorLoginComponent renders email/mobile + password fields without OTP inputs', async () => {
+    const authStub = {
+      donorLogin: () => of({ accessToken: 't', refreshToken: 'r', expiresIn: '15m', user: {} }),
+    };
+    await TestBed.configureTestingModule({
+      imports: [DonorLoginComponent],
+      providers: [provideRouter([]), { provide: AuthService, useValue: authStub }],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(DonorLoginComponent);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('#dl-id')).toBeTruthy();
+    expect(el.querySelector('#dl-pass')).toBeTruthy();
+    expect(el.querySelector('#dl-code')).toBeNull();
   });
 });

@@ -38,8 +38,8 @@ const BD_PHONE_PATTERN = /^(\+?880|0)1[3-9]\d{8}$/;
             <p>
               {{
                 i18n.locale() === 'bn'
-                  ? 'আপনার তথ্য অ্যাডমিন যাচাইয়ের জন্য অপেক্ষমাণ (PENDING) অবস্থায় রয়েছে। অনুমোদনের পর আপনি ডোনার পোর্টালে মোবাইল OTP দিয়ে লগইন করতে পারবেন।'
-                  : 'Your profile is currently PENDING admin verification. You can log in via mobile OTP in the Donor Portal anytime.'
+                  ? 'আপনার তথ্য অ্যাডমিন যাচাইয়ের জন্য অপেক্ষমাণ (PENDING) অবস্থায় রয়েছে। আপনার মোবাইল নম্বর বা ইমেইল ও পাসওয়ার্ড দিয়ে ডোনার পোর্টালে লগইন করতে পারবেন।'
+                  : 'Your profile is currently PENDING admin verification. Sign in to the Donor Portal anytime using your mobile number or email and password.'
               }}
             </p>
             <div class="form-actions">
@@ -88,6 +88,22 @@ const BD_PHONE_PATTERN = /^(\+?880|0)1[3-9]\d{8}$/;
                   {{ i18n.locale() === 'bn' ? 'পৃথক WhatsApp নম্বর (ঐচ্ছিক)' : 'Separate WhatsApp Number (Optional)' }}
                 </label>
                 <input id="reg-wa" class="form-control" type="tel" formControlName="whatsappNumber" placeholder="017XXXXXXXX" />
+              </div>
+            </div>
+
+            <div class="grid grid-2">
+              <div class="form-group">
+                <label class="form-label" for="reg-email">
+                  {{ i18n.locale() === 'bn' ? 'ইমেইল (ঐচ্ছিক)' : 'Email Address (Optional)' }}
+                </label>
+                <input id="reg-email" class="form-control" type="email" formControlName="email" placeholder="donor@example.com" />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="reg-pass">
+                  {{ i18n.locale() === 'bn' ? 'লগইন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর) *' : 'Portal Password (min 6 chars) *' }}
+                </label>
+                <input id="reg-pass" class="form-control" type="password" formControlName="password" autocomplete="new-password" />
               </div>
             </div>
 
@@ -268,6 +284,8 @@ export class RegisterDonorComponent implements OnInit {
     displayName: [''],
     phone: ['', [Validators.required, Validators.pattern(BD_PHONE_PATTERN)]],
     whatsappNumber: [''],
+    email: ['', [Validators.email]],
+    password: ['', [Validators.required, Validators.minLength(6)]],
     bloodGroupId: ['', [Validators.required]],
     dateOfBirth: ['', [Validators.required]],
     gender: [''],
@@ -321,6 +339,8 @@ export class RegisterDonorComponent implements OnInit {
         displayName: v.displayName || undefined,
         phone: v.phone,
         whatsappNumber: v.whatsappNumber || undefined,
+        email: v.email || undefined,
+        password: v.password,
         bloodGroupId: v.bloodGroupId,
         dateOfBirth: v.dateOfBirth,
         gender: v.gender || undefined,

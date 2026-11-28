@@ -10,7 +10,11 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const isAuthEndpoint =
     req.url.includes('/auth/otp/') ||
     req.url.includes('/auth/admin/login') ||
+    req.url.includes('/auth/donor/login') ||
     req.url.includes('/auth/refresh');
+
+  const skipRefreshOn401 =
+    isAuthEndpoint || req.url.includes('/auth/change-password');
 
   const authReq =
     token && !isAuthEndpoint
@@ -26,7 +30,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
       if (
         error instanceof HttpErrorResponse &&
         error.status === 401 &&
-        !isAuthEndpoint &&
+        !skipRefreshOn401 &&
         token
       ) {
         return authService.refresh().pipe(

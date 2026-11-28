@@ -116,6 +116,23 @@ export class AuthService {
       .pipe(tap((res) => this.persistSession(res)));
   }
 
+  donorLogin(identifier: string, password: string): Observable<AuthResponse> {
+    return this.api
+      .post<AuthResponse>('/auth/donor/login', { identifier, password })
+      .pipe(tap((res) => this.persistSession(res)));
+  }
+
+  changePassword(
+    currentPassword: string,
+    newPassword: string,
+    confirmPassword: string,
+  ): Observable<{ changed: boolean; message: string }> {
+    return this.api.post<{ changed: boolean; message: string }>(
+      '/auth/change-password',
+      { currentPassword, newPassword, confirmPassword },
+    );
+  }
+
   refresh(): Observable<AuthResponse | null> {
     const refreshToken = this.sessionSignal()?.refreshToken;
     return this.api

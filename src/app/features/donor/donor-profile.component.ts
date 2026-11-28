@@ -143,6 +143,66 @@ import { StateFeedbackComponent } from '../../shared/components/state-feedback.c
           </form>
 
           <hr class="divider" />
+          <h2 class="section-title">
+            {{ i18n.locale() === 'bn' ? 'পাসওয়ার্ড পরিবর্তন' : 'Change Password' }}
+          </h2>
+          @if (passwordSaved()) {
+            <div class="alert alert-success">
+              {{ i18n.locale() === 'bn' ? 'পাসওয়ার্ড সফলভাবে পরিবর্তন হয়েছে।' : 'Password changed successfully.' }}
+            </div>
+          }
+          @if (passwordError()) {
+            <div class="alert alert-danger" role="alert">{{ passwordError() }}</div>
+          }
+          <form [formGroup]="passwordForm" (ngSubmit)="changePassword()">
+            <div class="form-group">
+              <label class="form-label" for="dp-cur-pass">
+                {{ i18n.locale() === 'bn' ? 'বর্তমান পাসওয়ার্ড *' : 'Current Password *' }}
+              </label>
+              <input
+                id="dp-cur-pass"
+                class="form-control"
+                type="password"
+                formControlName="currentPassword"
+                autocomplete="current-password"
+              />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="dp-new-pass">
+                {{ i18n.locale() === 'bn' ? 'নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর) *' : 'New Password (min 6 chars) *' }}
+              </label>
+              <input
+                id="dp-new-pass"
+                class="form-control"
+                type="password"
+                formControlName="newPassword"
+                autocomplete="new-password"
+              />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="dp-conf-pass">
+                {{ i18n.locale() === 'bn' ? 'নতুন পাসওয়ার্ড নিশ্চিত করুন *' : 'Confirm New Password *' }}
+              </label>
+              <input
+                id="dp-conf-pass"
+                class="form-control"
+                type="password"
+                formControlName="confirmPassword"
+                autocomplete="new-password"
+              />
+            </div>
+            <button type="submit" class="btn btn-primary" [disabled]="changingPassword()">
+              {{
+                changingPassword()
+                  ? i18n.t('loading')
+                  : i18n.locale() === 'bn'
+                    ? 'পাসওয়ার্ড পরিবর্তন করুন'
+                    : 'Update Password'
+              }}
+            </button>
+          </form>
+
+          <hr class="divider" />
           <button type="button" class="btn btn-outline btn-sm danger-btn" (click)="requestDeletion()">
             {{ i18n.locale() === 'bn' ? 'সকল সম্মতি প্রত্যাহার ও প্রোফাইল নিষ্ক্রিয় করুন' : 'Withdraw All Consent & Deactivate Profile' }}
           </button>
@@ -176,6 +236,9 @@ export class DonorProfileComponent implements OnInit {
   readonly error = signal('');
   readonly profileSaved = signal(false);
   readonly consentSaved = signal(false);
+  readonly changingPassword = signal(false);
+  readonly passwordSaved = signal(false);
+  readonly passwordError = signal('');
   readonly bloodGroups = signal<BloodGroup[]>([]);
 
   photoUrl = '';
@@ -203,6 +266,12 @@ export class DonorProfileComponent implements OnInit {
     sharePhonePublicly: [false],
     shareWhatsappPublicly: [false],
     allowEmergencyNotifications: [true],
+  });
+
+  readonly passwordForm = this.fb.nonNullable.group({
+    currentPassword: ['', [Validators.required]],
+    newPassword: ['', [Validators.required, Validators.minLength(6)]],
+    confirmPassword: ['', [Validators.required, Validators.minLength(6)]],
   });
 
   ngOnInit(): void {
@@ -332,6 +401,49 @@ export class DonorProfileComponent implements OnInit {
       next: () => this.consentSaved.set(true),
       error: (err) => this.error.set(err?.error?.message || this.i18n.t('errorGeneric')),
     });
+  }
+
+  changePassword(): void {
+    this.passwordForm.markAllAsTouched();
+    this.passwordSaved.set(false);
+    this.passwordError.set('');
+    if (this.passwordForm.invalid) {
+      this.passwordError.set(
+        this.i18n.locale() === 'bn'
+          ? 'বর্তমান ও নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর) সঠিকভাবে পূরণ করুন।'
+          : 'Please complete all password fields (minimum 6 characters).',
+      );
+      return;
+    }
+
+    const { currentPassword, newPassword, confirmPassword } =
+      this.passwordForm.getRawValue();
+    if (newPassword !== confirmPassword) {
+      this.passwordError.set(
+        this.i18n.locale() === 'bn'
+          ? 'নতুন পাসওয়ার্ড ও নিশ্চিত পাসওয়ার্ড মিলছে না।'
+          : 'New password and confirmation do not match.',
+      );
+      return;
+    }
+
+    this.changingPassword.set(true);
+    this.auth
+      .changePassword(currentPassword, newPassword, confirmPassword)
+      .subscribe({
+        next: () => {
+          this.changingPassword.set(false);
+          this.passwordSaved.set(true);
+          this.passwordForm.reset();
+        },
+        error: (err) => {
+          const msg = err?.error?.message;
+          this.passwordError.set(
+            Array.isArray(msg) ? msg.join(', ') : msg || this.i18n.t('errorGeneric'),
+          );
+          this.changingPassword.set(false);
+        },
+      });
   }
 
   requestDeletion(): void {

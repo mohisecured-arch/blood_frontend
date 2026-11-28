@@ -72,18 +72,68 @@ import { StateFeedbackComponent } from '../../shared/components/state-feedback.c
             <input id="adm-me-email" type="email" class="form-control" [(ngModel)]="myProfile.email" />
           </div>
         </div>
-        <div class="grid grid-2">
-          <div class="form-group">
-            <label class="form-label" for="adm-me-phone">Phone (Optional)</label>
-            <input id="adm-me-phone" class="form-control" [(ngModel)]="myProfile.phone" placeholder="017XXXXXXXX" />
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="adm-me-pass">New Password (Optional)</label>
-            <input id="adm-me-pass" type="password" class="form-control" [(ngModel)]="myProfile.password" placeholder="Min 10 chars to change" />
-          </div>
+        <div class="form-group">
+          <label class="form-label" for="adm-me-phone">Phone (Optional)</label>
+          <input id="adm-me-phone" class="form-control" [(ngModel)]="myProfile.phone" placeholder="017XXXXXXXX" />
         </div>
         <button type="button" class="btn btn-navy btn-sm" (click)="saveMyProfile()">
           {{ i18n.locale() === 'bn' ? 'অ্যাডমিন তথ্য সংরক্ষণ করুন' : 'Update My Admin Info' }}
+        </button>
+
+        <hr class="cms-divider" />
+        <h3>{{ i18n.locale() === 'bn' ? 'অ্যাডমিন পাসওয়ার্ড পরিবর্তন' : 'Change Admin Password' }}</h3>
+        @if (passwordMsg()) {
+          <div class="alert alert-success">{{ passwordMsg() }}</div>
+        }
+        @if (passwordErr()) {
+          <div class="alert alert-danger" role="alert">{{ passwordErr() }}</div>
+        }
+        <div class="form-group">
+          <label class="form-label" for="adm-cur-pass">
+            {{ i18n.locale() === 'bn' ? 'বর্তমান পাসওয়ার্ড *' : 'Current Password *' }}
+          </label>
+          <input
+            id="adm-cur-pass"
+            type="password"
+            class="form-control"
+            [(ngModel)]="passwordDraft.currentPassword"
+            autocomplete="current-password"
+          />
+        </div>
+        <div class="grid grid-2">
+          <div class="form-group">
+            <label class="form-label" for="adm-new-pass">
+              {{ i18n.locale() === 'bn' ? 'নতুন পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর) *' : 'New Password (min 8 chars) *' }}
+            </label>
+            <input
+              id="adm-new-pass"
+              type="password"
+              class="form-control"
+              [(ngModel)]="passwordDraft.newPassword"
+              autocomplete="new-password"
+            />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="adm-conf-pass">
+              {{ i18n.locale() === 'bn' ? 'পাসওয়ার্ড নিশ্চিত করুন *' : 'Confirm New Password *' }}
+            </label>
+            <input
+              id="adm-conf-pass"
+              type="password"
+              class="form-control"
+              [(ngModel)]="passwordDraft.confirmPassword"
+              autocomplete="new-password"
+            />
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" [disabled]="changingPassword()" (click)="changeMyPassword()">
+          {{
+            changingPassword()
+              ? i18n.t('loading')
+              : i18n.locale() === 'bn'
+                ? 'পাসওয়ার্ড পরিবর্তন করুন'
+                : 'Change Password'
+          }}
         </button>
       </div>
     </div>
@@ -151,6 +201,7 @@ import { StateFeedbackComponent } from '../../shared/components/state-feedback.c
   styles: [
     `
       .top-cards { margin-bottom: 20px; }
+      .cms-divider { margin-block: 18px; border: 0; border-top: 1px solid var(--nbb-border); }
       .cms-block { padding-bottom: 18px; margin-bottom: 18px; border-bottom: 1px solid var(--nbb-border); }
       .faq-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-block: 8px; border-bottom: 1px solid var(--nbb-border); }
     `,
@@ -166,6 +217,9 @@ export class AdminSettingsComponent implements OnInit {
   readonly loading = signal(true);
   readonly error = signal('');
   readonly savedMsg = signal('');
+  readonly passwordMsg = signal('');
+  readonly passwordErr = signal('');
+  readonly changingPassword = signal(false);
 
   notifEmail = '';
   notifEnabled = true;
@@ -175,7 +229,12 @@ export class AdminSettingsComponent implements OnInit {
     email: '',
     phone: '',
     photoUrl: '',
-    password: '',
+  };
+
+  passwordDraft = {
+    currentPassword: '',
+    newPassword: '',
+    confirmPassword: '',
   };
 
   newFaq = {
@@ -224,7 +283,6 @@ export class AdminSettingsComponent implements OnInit {
           email: p.email ?? '',
           phone: p.phoneE164 ?? '',
           photoUrl: p.photoUrl ?? '',
-          password: '',
         };
       },
     });
@@ -255,11 +313,9 @@ export class AdminSettingsComponent implements OnInit {
         email: this.myProfile.email,
         phone: this.myProfile.phone,
         photoUrl: this.myProfile.photoUrl,
-        password: this.myProfile.password || undefined,
       })
       .subscribe({
         next: (updated) => {
-          this.myProfile.password = '';
           this.savedMsg.set('Admin profile information updated.');
           if (updated?.displayName) {
             this.auth.updateSessionUser({
@@ -270,6 +326,53 @@ export class AdminSettingsComponent implements OnInit {
           }
         },
         error: (err) => this.error.set(err?.error?.message || this.i18n.t('errorGeneric')),
+      });
+  }
+
+  changeMyPassword(): void {
+    this.passwordMsg.set('');
+    this.passwordErr.set('');
+    const { currentPassword, newPassword, confirmPassword } = this.passwordDraft;
+    if (!currentPassword || !newPassword || newPassword.length < 8) {
+      this.passwordErr.set(
+        this.i18n.locale() === 'bn'
+          ? 'বর্তমান পাসওয়ার্ড এবং কমপক্ষে ৮ অক্ষরের নতুন পাসওয়ার্ড দিন।'
+          : 'Enter your current password and a new password of at least 8 characters.',
+      );
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      this.passwordErr.set(
+        this.i18n.locale() === 'bn'
+          ? 'নতুন পাসওয়ার্ড ও নিশ্চিত পাসওয়ার্ড মিলছে না।'
+          : 'New password and confirmation do not match.',
+      );
+      return;
+    }
+    this.changingPassword.set(true);
+    this.auth
+      .changePassword(currentPassword, newPassword, confirmPassword)
+      .subscribe({
+        next: () => {
+          this.changingPassword.set(false);
+          this.passwordDraft = {
+            currentPassword: '',
+            newPassword: '',
+            confirmPassword: '',
+          };
+          this.passwordMsg.set(
+            this.i18n.locale() === 'bn'
+              ? 'অ্যাডমিন পাসওয়ার্ড সফলভাবে পরিবর্তন হয়েছে।'
+              : 'Admin password updated successfully.',
+          );
+        },
+        error: (err) => {
+          const msg = err?.error?.message;
+          this.passwordErr.set(
+            Array.isArray(msg) ? msg.join(', ') : msg || this.i18n.t('errorGeneric'),
+          );
+          this.changingPassword.set(false);
+        },
       });
   }
 

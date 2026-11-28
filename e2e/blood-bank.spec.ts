@@ -25,9 +25,15 @@ test.describe('Nurnagar Blood Bank E2E & Mobile Responsive Flows', () => {
     await page.setViewportSize(originalViewport);
 
     // Toggle language from Bangla to English and back
-    const langBtn = page.getByRole('button', { name: /Switch to English/i });
-    await langBtn.click();
-    await expect(page.locator('h1')).toContainText('One drop of blood can save a life.');
+    await expect(async () => {
+      const btn = page.getByRole('button', { name: /Switch to English/i });
+      if (await btn.isVisible()) {
+        await btn.click();
+      }
+      await expect(page.locator('h1')).toContainText('One drop of blood can save a life.', {
+        timeout: 1000,
+      });
+    }).toPass({ timeout: 10000 });
 
     await page.getByRole('button', { name: /বাংলায় দেখুন/i }).click();
     await expect(page.locator('h1')).toContainText('এক ফোঁটা রক্ত, বাঁচাতে পারে একটি জীবন।');
@@ -89,7 +95,7 @@ test.describe('Nurnagar Blood Bank E2E & Mobile Responsive Flows', () => {
     page,
   }) => {
     for (const route of ['/find-donors', '/register-donor', '/request-blood', '/donor/login', '/admin/login']) {
-      await page.goto(route);
+      await page.goto(route, { waitUntil: 'domcontentloaded' });
       for (const width of [320, 375, 768, 1280]) {
         await page.setViewportSize({ width, height: 800 });
         const overflow = await page.evaluate(
@@ -103,14 +109,14 @@ test.describe('Nurnagar Blood Bank E2E & Mobile Responsive Flows', () => {
   test('unauthenticated user visiting admin dashboard redirects to /admin/login', async ({
     page,
   }) => {
-    await page.goto('/admin/dashboard');
+    await page.goto('/admin/dashboard', { waitUntil: 'domcontentloaded' });
     await expect(page).toHaveURL(/\/admin\/login/);
   });
 
   test('unauthenticated user visiting donor dashboard redirects to /donor/login', async ({
     page,
   }) => {
-    await page.goto('/donor/dashboard');
+    await page.goto('/donor/dashboard', { waitUntil: 'domcontentloaded' });
     await expect(page).toHaveURL(/\/donor\/login/);
   });
 });
