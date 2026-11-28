@@ -42,16 +42,15 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
           </div>
         </div>
 
-        <div class="hero-visual card" aria-hidden="true">
-          <svg viewBox="0 0 360 220" width="360" height="220" fill="none">
-            <rect width="360" height="220" rx="18" fill="#FCE8EC"/>
-            <circle cx="290" cy="54" r="36" fill="#FFFFFF"/>
-            <path d="M98 46C98 46 58 90 58 119C58 142.196 75.9086 161 98 161C120.091 161 138 142.196 138 119C138 90 98 46 98 46Z" fill="#D71936"/>
-            <path d="M98 96V134M79 115H117" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"/>
-            <rect x="164" y="88" width="154" height="24" rx="12" fill="#152B50"/>
-            <rect x="164" y="124" width="122" height="16" rx="8" fill="#D71936" fill-opacity="0.25"/>
-            <rect x="164" y="150" width="94" height="16" rx="8" fill="#16834A" fill-opacity="0.35"/>
-          </svg>
+        <div class="hero-visual card">
+          <img
+            src="/images/hero-donation.jpg"
+            width="640"
+            height="360"
+            alt="স্বেচ্ছাসেবী রক্তদাতা ও স্বাস্থ্যকর্মী"
+            class="hero-img"
+            loading="eager"
+          />
         </div>
       </div>
     </section>
@@ -195,6 +194,14 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
             </a>
           </div>
           <div class="card section-pink">
+            <img
+              src="/images/donor-community.svg"
+              width="480"
+              height="300"
+              alt="নুরনগর ব্লাড ব্যাংক স্বেচ্ছাসেবী রক্তদাতা দল"
+              class="section-img"
+              loading="lazy"
+            />
             <h3 class="section-title">{{ i18n.t('becomeDonorTitle') }}</h3>
             <p class="about-body">{{ i18n.t('becomeDonorBody') }}</p>
             <a routerLink="/register-donor" class="btn btn-primary">
@@ -252,6 +259,14 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
           <div class="grid grid-3">
             @for (camp of data()!.campaigns; track camp.id) {
               <article class="card">
+                <img
+                  [src]="camp.imageUrl || '/images/campaign-rural-camp.svg'"
+                  width="480"
+                  height="270"
+                  [alt]="i18n.pick(camp.titleBn, camp.titleEn)"
+                  class="camp-img"
+                  loading="lazy"
+                />
                 <span class="pill pill-navy">{{ camp.status }}</span>
                 <h3 class="camp-title">{{ i18n.pick(camp.titleBn, camp.titleEn) }}</h3>
                 <p class="section-subtitle">{{ i18n.pick(camp.summaryBn, camp.summaryEn) }}</p>
@@ -366,7 +381,23 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
       .hero-visual {
         display: flex;
         justify-content: center;
-        padding: 12px;
+        padding: 8px;
+        overflow: hidden;
+      }
+      .hero-img {
+        width: 100%;
+        height: 260px;
+        object-fit: cover;
+        object-position: right center;
+        border-radius: 12px;
+      }
+      .section-img,
+      .camp-img {
+        width: 100%;
+        height: 170px;
+        object-fit: cover;
+        border-radius: 10px;
+        margin-bottom: 12px;
       }
       .search-card {
         border-top: 4px solid var(--nbb-primary);

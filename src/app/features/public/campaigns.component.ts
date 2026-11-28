@@ -38,6 +38,14 @@ import { StateFeedbackComponent } from '../../shared/components/state-feedback.c
           <div class="grid grid-2 camp-grid">
             @for (c of campaigns(); track c.id) {
               <article class="card">
+                <img
+                  [src]="c.imageUrl || '/images/campaign-rural-camp.svg'"
+                  width="640"
+                  height="360"
+                  [alt]="i18n.pick(c.titleBn, c.titleEn)"
+                  class="camp-banner"
+                  loading="lazy"
+                />
                 <span class="pill pill-navy">{{ c.status }}</span>
                 <h2 class="camp-h">{{ i18n.pick(c.titleBn, c.titleEn) }}</h2>
                 <p>{{ i18n.pick(c.descriptionBn, c.descriptionEn) }}</p>
@@ -56,6 +64,13 @@ import { StateFeedbackComponent } from '../../shared/components/state-feedback.c
     `
       .camp-grid {
         margin-top: 20px;
+      }
+      .camp-banner {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+        border-radius: 10px;
+        margin-bottom: 12px;
       }
       .camp-h {
         margin: 10px 0 8px;

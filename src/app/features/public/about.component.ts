@@ -16,6 +16,14 @@ import { StateFeedbackComponent } from '../../shared/components/state-feedback.c
         <app-state-feedback [loading]="loading()" [error]="error()" (retry)="load()" />
         @if (content(); as c) {
           <div class="card">
+            <img
+              src="/images/donor-community.svg"
+              width="800"
+              height="500"
+              alt="নুরনগর ব্লাড ব্যাংক কমিউনিটি"
+              class="page-banner"
+              loading="lazy"
+            />
             <h1 class="section-title">{{ i18n.pick(c.titleBn, c.titleEn) }}</h1>
             <p class="body-copy">{{ i18n.pick(c.bodyBn, c.bodyEn) }}</p>
             <div class="cta-row">
@@ -29,6 +37,13 @@ import { StateFeedbackComponent } from '../../shared/components/state-feedback.c
   `,
   styles: [
     `
+      .page-banner {
+        width: 100%;
+        max-height: 300px;
+        object-fit: cover;
+        border-radius: 12px;
+        margin-bottom: 18px;
+      }
       .body-copy {
         line-height: 1.85;
         font-size: 1.05rem;
