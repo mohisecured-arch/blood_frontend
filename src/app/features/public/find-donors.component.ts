@@ -16,6 +16,7 @@ import {
 } from '../../shared/components/location-cascade.component';
 import { StateFeedbackComponent } from '../../shared/components/state-feedback.component';
 import { StatusBadgeComponent } from '../../shared/components/status-badge.component';
+import { resolveDonorPhoto } from '../../shared/utils/donor-photo.util';
 
 @Component({
   selector: 'app-find-donors',
@@ -41,7 +42,7 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
         </p>
 
         <div class="card filter-box">
-          <div class="grid grid-2">
+          <div class="grid grid-3">
             <div class="form-group">
               <label class="form-label" for="fd-bg">{{ i18n.t('bloodGroup') }}</label>
               <select id="fd-bg" class="form-control" [(ngModel)]="bloodGroupId" (ngModelChange)="search(1)">
@@ -61,7 +62,25 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
                 <option value="UNAVAILABLE">{{ i18n.t('unavailable') }}</option>
               </select>
             </div>
+
+            <div class="form-group">
+              <label class="form-label" for="fd-date">
+                {{ i18n.locale() === 'bn' ? 'রক্ত প্রয়োজনের তারিখ (ঐচ্ছিক)' : 'Needed Date (Optional)' }}
+              </label>
+              <input id="fd-date" type="date" class="form-control" [(ngModel)]="neededDate" (ngModelChange)="search(1)" />
+            </div>
           </div>
+
+          <label class="checkbox-row date-filter-chk">
+            <input type="checkbox" [(ngModel)]="onlyAvailableOnDate" (ngModelChange)="search(1)" />
+            <span>
+              {{
+                i18n.locale() === 'bn'
+                  ? 'শুধুমাত্র নির্বাচিত তারিখে (বা আজ) প্রস্তুত রক্তদাতাদের দেখান'
+                  : 'Only show donors available on the selected date (or today)'
+              }}
+            </span>
+          </label>
 
           <app-location-cascade
             #locCascade
@@ -104,12 +123,10 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
                 <article class="card donor-card">
                   <div class="donor-top">
                     <div class="donor-identity">
-                      @if (donor.photoUrl) {
-                        <img [src]="donor.photoUrl" [alt]="donor.displayName" class="donor-avatar" />
-                      }
+                      <img [src]="donorPhoto(donor)" [alt]="donor.displayName" class="donor-avatar" />
                       <span class="blood-badge">{{ donor.bloodGroup.code }}</span>
                     </div>
-                    <app-status-badge [status]="donor.availabilityStatus" />
+                    <app-status-badge [status]="donor.schedule?.effectiveStatus || donor.availabilityStatus" />
                   </div>
                   <h2 class="donor-name">{{ donor.displayName }}</h2>
                   <p class="donor-loc">
@@ -119,6 +136,11 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
                       <span>({{ donor.location.localArea }})</span>
                     }
                   </p>
+                  @if (donor.schedule) {
+                    <p class="donor-schedule">
+                      🗓 {{ i18n.pick(donor.schedule.summaryBn, donor.schedule.summaryEn) }}
+                    </p>
+                  }
                   <div class="donor-meta">
                     <span class="pill" [class.pill-success]="donor.eligibility.isEligibleByDate" [class.pill-warning]="!donor.eligibility.isEligibleByDate">
                       {{ donor.eligibility.isEligibleByDate ? i18n.t('eligibleNow') : i18n.t('cooldownPeriod') }}
@@ -191,6 +213,15 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
         color: var(--nbb-text-muted);
         font-size: 0.925rem;
       }
+      .donor-schedule {
+        margin: 0;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--nbb-navy);
+      }
+      .date-filter-chk {
+        margin-bottom: 12px;
+      }
       .donor-meta {
         display: flex;
         flex-direction: column;
@@ -235,6 +266,8 @@ export class FindDonorsComponent implements OnInit {
 
   bloodGroupId = '';
   availabilityStatus = 'AVAILABLE';
+  neededDate = '';
+  onlyAvailableOnDate = false;
   hasInitialLocationQuery = false;
   initialLocation: Partial<LocationSelection> = {};
   currentLocation: LocationSelection = {
@@ -280,6 +313,10 @@ export class FindDonorsComponent implements OnInit {
     this.search(1);
   }
 
+  donorPhoto(donor: PublicDonorSummary): string {
+    return resolveDonorPhoto(donor);
+  }
+
   search(page: number): void {
     this.loading.set(true);
     this.error.set('');
@@ -290,6 +327,8 @@ export class FindDonorsComponent implements OnInit {
         districtId: this.currentLocation.districtId || undefined,
         upazilaId: this.currentLocation.upazilaId || undefined,
         availabilityStatus: this.availabilityStatus,
+        neededDate: this.neededDate || undefined,
+        onlyAvailableOnDate: this.onlyAvailableOnDate ? 'true' : undefined,
         page,
         limit: 12,
       })

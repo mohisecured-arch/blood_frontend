@@ -11,7 +11,31 @@ export type BloodRequestStatus =
   | 'CANCELLED'
   | 'EXPIRED'
   | 'REJECTED';
+export type BloodRequestTrackingStage =
+  | 'SUBMITTED'
+  | 'ADMIN_APPROVED'
+  | 'DONOR_ASSIGNED'
+  | 'DONOR_NOTIFIED'
+  | 'DONOR_ACCEPTED'
+  | 'DONOR_ON_THE_WAY'
+  | 'BLOOD_RECEIVED'
+  | 'DONOR_DECLINED'
+  | 'CANCELLED'
+  | 'REJECTED';
 export type UrgencyLevel = 'CRITICAL' | 'URGENT' | 'STANDARD';
+
+export interface DonorSchedule {
+  availabilityMode: 'ALWAYS' | 'WEEKDAYS' | 'DATES';
+  availableWeekdays: string[];
+  availableDates: string[];
+  availableFromDate: string | null;
+  availableToDate: string | null;
+  availabilityNote: string | null;
+  isAvailableOnDate: boolean;
+  effectiveStatus: 'AVAILABLE_TODAY' | 'SCHEDULED' | 'UNAVAILABLE';
+  summaryBn: string;
+  summaryEn: string;
+}
 
 export interface ApiEnvelope<T> {
   success: boolean;
@@ -75,6 +99,7 @@ export interface PublicDonorSummary {
   photoUrl?: string | null;
   bloodGroup: BloodGroup;
   availabilityStatus: DonorAvailabilityStatus;
+  schedule?: DonorSchedule;
   lastDonationDate: string | null;
   totalDonationsCount: number;
   eligibility: {

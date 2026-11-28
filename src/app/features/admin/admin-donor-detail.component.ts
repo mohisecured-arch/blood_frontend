@@ -12,6 +12,7 @@ import {
 import { PhotoPickerComponent } from '../../shared/components/photo-picker.component';
 import { StateFeedbackComponent } from '../../shared/components/state-feedback.component';
 import { StatusBadgeComponent } from '../../shared/components/status-badge.component';
+import { resolveDonorPhoto } from '../../shared/utils/donor-photo.util';
 
 @Component({
   selector: 'app-admin-donor-detail',
@@ -36,9 +37,7 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
       <div class="grid grid-2">
         <div class="card">
           <div class="top-row">
-            @if (d.photoUrl) {
-              <img [src]="d.photoUrl" [alt]="d.displayName" class="adm-avatar" />
-            }
+            <img [src]="donorPhoto(d)" [alt]="d.displayName" class="adm-avatar" />
             <span class="blood-badge">{{ d.bloodGroup?.code }}</span>
             <app-status-badge [status]="d.approvalStatus" />
             <app-status-badge [status]="d.availabilityStatus" />
@@ -48,6 +47,13 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
           <p><strong>Phone:</strong> {{ d.phoneE164 }} | <strong>WhatsApp:</strong> {{ d.whatsappE164 || '—' }}</p>
           <p><strong>Location:</strong> {{ d.upazila?.nameEn }}, {{ d.district?.nameEn }}, {{ d.division?.nameEn }}</p>
           <p><strong>Address:</strong> {{ d.addressLine }}</p>
+          @if (d.schedule) {
+            <p>
+              <strong>Schedule:</strong>
+              <app-status-badge [status]="d.schedule.effectiveStatus" />
+              {{ d.schedule.summaryEn }}
+            </p>
+          }
           <p><strong>Consent (Current):</strong>
             Phone: {{ d.consents?.[0]?.sharePhonePublicly ? 'YES' : 'NO' }} |
             WhatsApp: {{ d.consents?.[0]?.shareWhatsappPublicly ? 'YES' : 'NO' }}
@@ -266,5 +272,9 @@ export class AdminDonorDetailComponent implements OnInit {
         },
         error: (err) => this.error.set(err?.error?.message || this.i18n.t('errorGeneric')),
       });
+  }
+
+  donorPhoto(d: any): string {
+    return resolveDonorPhoto(d);
   }
 }

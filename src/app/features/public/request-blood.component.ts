@@ -32,19 +32,57 @@ const BD_PHONE_PATTERN = /^(\+?880|0)1[3-9]\d{8}$/;
           <div class="card alert alert-success" role="status">
             <h2>{{ i18n.locale() === 'bn' ? 'রক্তের আবেদন গৃহীত হয়েছে' : 'Blood Request Submitted' }}</h2>
             <p>
-              <strong>{{ i18n.locale() === 'bn' ? 'আবেদন নম্বর:' : 'Request Number:' }}</strong>
-              <span class="req-code">{{ created.requestNumber }}</span>
+              <strong>{{ i18n.locale() === 'bn' ? 'ট্র্যাকিং নম্বর:' : 'Tracking Number:' }}</strong>
+              <span class="req-code">{{ created.trackingNumber || created.requestNumber }}</span>
             </p>
+            @if (created.trackingUrl) {
+              <p style="word-break: break-all;">
+                <strong>{{ i18n.locale() === 'bn' ? 'ট্র্যাকিং লিংক:' : 'Tracking URL:' }}</strong>
+                {{ created.trackingUrl }}
+              </p>
+            }
+            @if (created.trackingAccessUrl) {
+              <p style="word-break: break-all;">
+                <strong>{{ i18n.locale() === 'bn' ? 'পূর্ণ তথ্যের গোপন লিংক:' : 'Private Access URL:' }}</strong>
+                {{ created.trackingAccessUrl }}
+              </p>
+            }
             <p>
               {{
                 i18n.locale() === 'bn'
-                  ? 'আপনার আবেদনটি বর্তমানে যাচাইয়ের অপেক্ষায় (PENDING) রয়েছে। দ্রুত রক্তদাতা খুঁজতে চাইলে আমাদের রক্তদাতা তালিকাও দেখতে পারেন।'
-                  : 'Your request is currently PENDING verification. You can also search verified donors directly.'
+                  ? 'আপনার আবেদনটি বর্তমানে যাচাইয়ের অপেক্ষায় (PENDING) রয়েছে। নিচের বাটন থেকে ট্র্যাকিং নম্বর বা লিংক কপি ও শেয়ার করুন।'
+                  : 'Your request is currently PENDING verification. Save, copy, or share your tracking number and link below.'
               }}
             </p>
+            @if (copiedNote()) {
+              <div class="alert alert-info" style="margin-bottom: 0.75rem;">{{ copiedNote() }}</div>
+            }
             <div class="actions-row">
-              <a routerLink="/find-donors" class="btn btn-primary">{{ i18n.t('ctaFindDonor') }}</a>
-              <a routerLink="/blood-requests" class="btn btn-outline">{{ i18n.t('navRequests') }}</a>
+              <button
+                type="button"
+                class="btn btn-outline"
+                (click)="copyText(created.trackingNumber || created.requestNumber)"
+              >
+                {{ i18n.locale() === 'bn' ? 'ট্র্যাকিং নম্বর কপি' : 'Copy Tracking Number' }}
+              </button>
+              <button
+                type="button"
+                class="btn btn-outline"
+                (click)="copyText(created.trackingAccessUrl || created.trackingUrl || created.requestNumber)"
+              >
+                {{ i18n.locale() === 'bn' ? 'ট্র্যাকিং লিংক কপি' : 'Copy Tracking Link' }}
+              </button>
+              <button type="button" class="btn btn-outline" (click)="shareTracking(created)">
+                {{ i18n.locale() === 'bn' ? 'শেয়ার করুন' : 'Share' }}
+              </button>
+              <a
+                [routerLink]="['/track', created.trackingNumber || created.requestNumber]"
+                [queryParams]="created.trackingToken ? { token: created.trackingToken } : undefined"
+                class="btn btn-primary"
+              >
+                {{ i18n.locale() === 'bn' ? 'আবেদন ট্র্যাক করুন' : 'Track Your Request' }}
+              </a>
+              <a routerLink="/find-donors" class="btn btn-navy">{{ i18n.t('ctaFindDonor') }}</a>
             </div>
           </div>
         } @else {
@@ -228,7 +266,15 @@ export class RequestBloodComponent implements OnInit {
   readonly bloodGroups = signal<BloodGroup[]>([]);
   readonly submitting = signal(false);
   readonly errorMsg = signal('');
-  readonly createdRequest = signal<{ id: string; requestNumber: string } | null>(null);
+  readonly copiedNote = signal('');
+  readonly createdRequest = signal<{
+    id: string;
+    requestNumber: string;
+    trackingNumber?: string;
+    trackingToken?: string;
+    trackingUrl?: string;
+    trackingAccessUrl?: string;
+  } | null>(null);
 
   location: LocationSelection = {
     divisionId: '',
@@ -315,5 +361,34 @@ export class RequestBloodComponent implements OnInit {
           this.submitting.set(false);
         },
       });
+  }
+
+  copyText(val: string): void {
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      navigator.clipboard.writeText(val);
+      this.copiedNote.set(
+        this.i18n.locale() === 'bn' ? `কপি হয়েছে: ${val}` : `Copied: ${val}`,
+      );
+    }
+  }
+
+  shareTracking(created: {
+    requestNumber: string;
+    trackingNumber?: string;
+    trackingUrl?: string;
+  }): void {
+    const trackingNo = created.trackingNumber || created.requestNumber;
+    const url = created.trackingUrl || trackingNo;
+    if (typeof navigator !== 'undefined' && (navigator as any).share) {
+      (navigator as any)
+        .share({
+          title: `Nurnagar Blood Bank - ${trackingNo}`,
+          text: `Track blood application ${trackingNo}`,
+          url,
+        })
+        .catch(() => undefined);
+    } else {
+      this.copyText(url);
+    }
   }
 }

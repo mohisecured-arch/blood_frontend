@@ -31,14 +31,20 @@ import { BrandLogoComponent } from '../shared/components/brand-logo.component';
           <a routerLink="/donor/dashboard" routerLinkActive="active">
             {{ i18n.locale() === 'bn' ? 'ড্যাশবোর্ড' : 'Dashboard' }}
           </a>
+          <a routerLink="/donor/assigned-requests" routerLinkActive="active">
+            {{ i18n.t('navAssignedRequests') }}
+          </a>
           <a routerLink="/donor/profile" routerLinkActive="active">
             {{ i18n.locale() === 'bn' ? 'প্রোফাইল ও সম্মতি' : 'Profile & Consent' }}
           </a>
           <a routerLink="/donor/availability" routerLinkActive="active">
-            {{ i18n.locale() === 'bn' ? 'প্রস্তুতি অবস্থা' : 'Availability' }}
+            {{ i18n.locale() === 'bn' ? 'প্রস্তুতি ও সময়সূচি' : 'Availability & Schedule' }}
           </a>
-          <a routerLink="/donor/history" routerLinkActive="active">
-            {{ i18n.locale() === 'bn' ? 'রক্তদানের ইতিহাস' : 'Donation History' }}
+          <a routerLink="/donor/donation-history" routerLinkActive="active">
+            {{ i18n.t('navDonationHistory') }}
+          </a>
+          <a routerLink="/donor/recipients" routerLinkActive="active">
+            {{ i18n.t('navRecipients') }}
           </a>
           <a routerLink="/donor/notifications" routerLinkActive="active">
             {{ i18n.locale() === 'bn' ? 'বিজ্ঞপ্তি' : 'Notifications' }}

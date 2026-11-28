@@ -104,4 +104,12 @@ export class ApiService {
       })
       .pipe(map((res) => res.data));
   }
+
+  downloadBlob(path: string, query?: Record<string, unknown>): Observable<Blob> {
+    return this.http.get(`${this.baseUrl}${path}`, {
+      params: this.buildParams(query),
+      withCredentials: true,
+      responseType: 'blob',
+    });
+  }
 }

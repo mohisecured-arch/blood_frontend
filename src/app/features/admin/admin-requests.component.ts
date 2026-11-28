@@ -47,6 +47,7 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
               <th>Group</th>
               <th>Hospital</th>
               <th>Required At</th>
+              <th>Tracking Stage</th>
               <th>Status</th>
               <th>Actions</th>
             </tr>
@@ -58,6 +59,7 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
                 <td><span class="pill pill-danger">{{ r.bloodGroup?.code }}</span></td>
                 <td>{{ r.hospitalName }} ({{ r.upazila?.nameEn }})</td>
                 <td>{{ r.requiredAt | dhakaDate }}</td>
+                <td><app-status-badge [status]="r.trackingStage || r.status" /></td>
                 <td><app-status-badge [status]="r.status" /></td>
                 <td>
                   <a [routerLink]="['/admin/requests', r.id]" class="btn btn-outline btn-sm">Manage</a>

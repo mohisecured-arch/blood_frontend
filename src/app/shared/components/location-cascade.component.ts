@@ -30,15 +30,6 @@ export interface LocationSelection {
           <button
             type="button"
             class="btn btn-sm"
-            [class.btn-primary]="!allBangladeshMode()"
-            [class.btn-outline]="allBangladeshMode()"
-            (click)="applyDefaultShyamnagar()"
-          >
-            {{ i18n.t('shyamnagarDefault') }}
-          </button>
-          <button
-            type="button"
-            class="btn btn-sm"
             [class.btn-navy]="allBangladeshMode()"
             [class.btn-outline]="!allBangladeshMode()"
             (click)="selectAllBangladesh()"

@@ -6,6 +6,7 @@ import { PaginationMeta } from '../../core/models/api.models';
 import { ApiService } from '../../core/services/api.service';
 import { StateFeedbackComponent } from '../../shared/components/state-feedback.component';
 import { StatusBadgeComponent } from '../../shared/components/status-badge.component';
+import { resolveDonorPhoto } from '../../shared/utils/donor-photo.util';
 
 @Component({
   selector: 'app-admin-donors',
@@ -56,12 +57,22 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
           <tbody>
             @for (d of items(); track d.id) {
               <tr>
-                <td><strong>{{ d.fullName }}</strong></td>
+                <td>
+                  <div class="donor-cell">
+                    <img [src]="donorPhoto(d)" [alt]="d.displayName || d.fullName" class="tbl-avatar" />
+                    <strong>{{ d.fullName }}</strong>
+                  </div>
+                </td>
                 <td><span class="pill pill-danger">{{ d.bloodGroup?.code }}</span></td>
                 <td>{{ d.upazila?.nameEn }}, {{ d.district?.nameEn }}</td>
                 <td>{{ d.phoneE164 }}</td>
                 <td><app-status-badge [status]="d.approvalStatus" /></td>
-                <td><app-status-badge [status]="d.availabilityStatus" /></td>
+                <td>
+                  <app-status-badge [status]="d.schedule?.effectiveStatus || d.availabilityStatus" />
+                  @if (d.schedule) {
+                    <div class="form-hint">{{ i18n.pick(d.schedule.summaryBn, d.schedule.summaryEn) }}</div>
+                  }
+                </td>
                 <td>
                   <a [routerLink]="['/admin/donors', d.id]" class="btn btn-outline btn-sm">Details</a>
                 </td>
@@ -89,6 +100,19 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
       }
       .filter-bar .form-control {
         flex: 1 1 200px;
+      }
+      .donor-cell {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .tbl-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 1px solid var(--nbb-border);
+        flex-shrink: 0;
       }
       .pager {
         display: flex;
@@ -134,5 +158,9 @@ export class AdminDonorsComponent implements OnInit {
           this.loading.set(false);
         },
       });
+  }
+
+  donorPhoto(d: any): string {
+    return resolveDonorPhoto(d);
   }
 }

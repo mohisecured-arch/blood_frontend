@@ -7,6 +7,7 @@ import { ApiService } from '../../core/services/api.service';
 import { SeoService } from '../../core/services/seo.service';
 import { StateFeedbackComponent } from '../../shared/components/state-feedback.component';
 import { StatusBadgeComponent } from '../../shared/components/status-badge.component';
+import { resolveDonorPhoto } from '../../shared/utils/donor-photo.util';
 
 @Component({
   selector: 'app-donor-detail',
@@ -24,9 +25,7 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
         @if (donor(); as d) {
           <div class="card detail-card">
             <div class="detail-header">
-              @if (d.photoUrl) {
-                <img [src]="d.photoUrl" [alt]="d.displayName" class="detail-avatar" />
-              }
+              <img [src]="donorPhoto(d)" [alt]="d.displayName" class="detail-avatar" />
               <span class="blood-badge">{{ d.bloodGroup.code }}</span>
               <div>
                 <h1 class="section-title">{{ d.displayName }}</h1>
@@ -34,7 +33,7 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
                   {{ i18n.pick(d.bloodGroup.nameBn, d.bloodGroup.nameEn) }}
                 </p>
               </div>
-              <app-status-badge [status]="d.availabilityStatus" />
+              <app-status-badge [status]="d.schedule?.effectiveStatus || d.availabilityStatus" />
             </div>
 
             <div class="detail-grid">
@@ -48,6 +47,12 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
                   {{ i18n.pick(d.location.division.nameBn, d.location.division.nameEn) }}
                 </p>
               </div>
+              @if (d.schedule) {
+                <div>
+                  <strong>{{ i18n.locale() === 'bn' ? 'প্রাপ্যতার সময়সূচি:' : 'Availability Schedule:' }}</strong>
+                  <p>{{ i18n.pick(d.schedule.summaryBn, d.schedule.summaryEn) }}</p>
+                </div>
+              }
               <div>
                 <strong>{{ i18n.locale() === 'bn' ? 'সর্বশেষ রক্তদান:' : 'Last Donation:' }}</strong>
                 <p>{{ d.lastDonationDate | dhakaDate:'date' }}</p>
@@ -146,6 +151,10 @@ export class DonorDetailComponent implements OnInit {
 
   ngOnInit(): void {
     this.load();
+  }
+
+  donorPhoto(d: PublicDonorDetail): string {
+    return resolveDonorPhoto(d);
   }
 
   load(): void {

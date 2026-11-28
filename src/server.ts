@@ -46,67 +46,152 @@ const angularApp = new AngularNodeAppEngine({
 
 const backendOrigin = resolveBackendOrigin();
 
+const HOP_BY_HOP_REQUEST_HEADERS = new Set([
+  'host',
+  'connection',
+  'keep-alive',
+  'proxy-authenticate',
+  'proxy-authorization',
+  'te',
+  'trailers',
+  'transfer-encoding',
+  'upgrade',
+  'content-length',
+  'accept-encoding',
+  'x-forwarded-host',
+  'x-forwarded-proto',
+  'x-forwarded-port',
+  'x-forwarded-for',
+  'forwarded',
+  'cf-connecting-ip',
+  'cf-ray',
+  'cf-visitor',
+  'cf-ipcountry',
+]);
+
+let lastWarmupAt = 0;
+function warmupBackend(): void {
+  if (!backendOrigin) return;
+  const now = Date.now();
+  if (now - lastWarmupAt < 60_000) return;
+  lastWarmupAt = now;
+  void fetch(`${backendOrigin}/api/v1/health`, {
+    method: 'GET',
+    signal: AbortSignal.timeout(30_000),
+  }).catch(() => undefined);
+}
+
 /**
  * Same-origin /api reverse proxy for Render / Node SSR deployments where the
  * frontend and backend run as separate services. Preserves HttpOnly cookies,
- * headers, and status codes without cross-origin CORS/cookie friction.
+ * headers, and status codes without cross-origin CORS/cookie friction, and
+ * retries transient 502/503/network cold-start responses.
  */
 if (backendOrigin) {
-  app.use('/api', async (req, res, next) => {
-    try {
-      const targetUrl = `${backendOrigin}${req.originalUrl}`;
-      const headers = new Headers();
-      for (const [key, value] of Object.entries(req.headers)) {
-        const lower = key.toLowerCase();
-        if (lower === 'host' || lower === 'connection' || lower === 'content-length') {
-          continue;
+  warmupBackend();
+
+  app.use('/api', async (req, res) => {
+    const targetUrl = `${backendOrigin}${req.originalUrl}`;
+    const headers = new Headers();
+    for (const [key, value] of Object.entries(req.headers)) {
+      const lower = key.toLowerCase();
+      if (HOP_BY_HOP_REQUEST_HEADERS.has(lower)) {
+        continue;
+      }
+      if (Array.isArray(value)) {
+        value.forEach((v) => headers.append(key, v));
+      } else if (value !== undefined) {
+        headers.set(key, value);
+      }
+    }
+    headers.set('accept-encoding', 'gzip, deflate');
+
+    const hasBody = !['GET', 'HEAD'].includes(req.method.toUpperCase());
+    let bodyInit: BodyInit | undefined;
+    if (hasBody) {
+      const bodyBuffer = await new Promise<Buffer>((resolve, reject) => {
+        const chunks: Buffer[] = [];
+        req.on('data', (chunk: Buffer) => chunks.push(chunk));
+        req.on('end', () => resolve(Buffer.concat(chunks)));
+        req.on('error', reject);
+      });
+      bodyInit = new Uint8Array(bodyBuffer) as unknown as BodyInit;
+    }
+
+    const retryDelaysMs = [1200, 2800];
+    let upstreamRes: Response | null = null;
+    let lastError: unknown = null;
+
+    for (let attempt = 0; attempt <= retryDelaysMs.length; attempt++) {
+      try {
+        upstreamRes = await fetch(targetUrl, {
+          method: req.method,
+          headers,
+          body: bodyInit,
+          redirect: 'manual',
+          signal: AbortSignal.timeout(45_000),
+        });
+
+        const isTransientGatewayError =
+          upstreamRes.status === 502 ||
+          upstreamRes.status === 503 ||
+          upstreamRes.status === 504;
+
+        if (!isTransientGatewayError || attempt === retryDelaysMs.length) {
+          break;
         }
-        if (Array.isArray(value)) {
-          value.forEach((v) => headers.append(key, v));
-        } else if (value !== undefined) {
-          headers.set(key, value);
+      } catch (err) {
+        lastError = err;
+        if (attempt === retryDelaysMs.length) {
+          break;
         }
       }
 
-      const hasBody = !['GET', 'HEAD'].includes(req.method.toUpperCase());
-      const bodyBuffer = hasBody
-        ? await new Promise<Buffer>((resolve, reject) => {
-            const chunks: Buffer[] = [];
-            req.on('data', (chunk: Buffer) => chunks.push(chunk));
-            req.on('end', () => resolve(Buffer.concat(chunks)));
-            req.on('error', reject);
-          })
-        : undefined;
-
-      const upstreamRes = await fetch(targetUrl, {
-        method: req.method,
-        headers,
-        body: bodyBuffer ? new Uint8Array(bodyBuffer) : undefined,
-        redirect: 'manual',
-      });
-
-      res.status(upstreamRes.status);
-      upstreamRes.headers.forEach((val, key) => {
-        const lower = key.toLowerCase();
-        if (
-          lower === 'transfer-encoding' ||
-          lower === 'content-encoding' ||
-          lower === 'content-length'
-        ) {
-          return;
-        }
-        if (lower === 'set-cookie') {
-          res.append('set-cookie', val);
-        } else {
-          res.setHeader(key, val);
-        }
-      });
-
-      const arrayBuffer = await upstreamRes.arrayBuffer();
-      res.send(Buffer.from(arrayBuffer));
-    } catch (err) {
-      next(err);
+      await new Promise((r) => setTimeout(r, retryDelaysMs[attempt]));
     }
+
+    if (!upstreamRes) {
+      const isTimeout =
+        lastError instanceof Error &&
+        (lastError.name === 'TimeoutError' || lastError.name === 'AbortError');
+      res.status(isTimeout ? 504 : 502).json({
+        success: false,
+        statusCode: isTimeout ? 504 : 502,
+        message:
+          'API server is waking up or temporarily unreachable. Please retry in a moment.',
+      });
+      return;
+    }
+
+    res.status(upstreamRes.status);
+    upstreamRes.headers.forEach((val, key) => {
+      const lower = key.toLowerCase();
+      if (
+        lower === 'transfer-encoding' ||
+        lower === 'content-encoding' ||
+        lower === 'content-length' ||
+        lower === 'set-cookie'
+      ) {
+        return;
+      }
+      res.setHeader(key, val);
+    });
+
+    const getSetCookie = (
+      upstreamRes.headers as Headers & { getSetCookie?: () => string[] }
+    ).getSetCookie;
+    const cookies =
+      typeof getSetCookie === 'function'
+        ? getSetCookie.call(upstreamRes.headers)
+        : upstreamRes.headers.get('set-cookie')
+          ? [upstreamRes.headers.get('set-cookie') as string]
+          : [];
+    for (const cookie of cookies) {
+      res.append('set-cookie', cookie);
+    }
+
+    const arrayBuffer = await upstreamRes.arrayBuffer();
+    res.send(Buffer.from(arrayBuffer));
   });
 }
 

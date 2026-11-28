@@ -31,9 +31,14 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
             <h1 class="section-title">{{ i18n.t('urgentRequestsTitle') }}</h1>
             <p class="section-subtitle">{{ i18n.t('urgentRequestsSubtitle') }}</p>
           </div>
-          <a routerLink="/request-blood" class="btn btn-primary btn-sm">
-            {{ i18n.t('ctaRequestBlood') }}
-          </a>
+          <div class="head-btns">
+            <a routerLink="/track-request" class="btn btn-outline btn-sm">
+              📍 {{ i18n.t('navTrackRequest') }}
+            </a>
+            <a routerLink="/request-blood" class="btn btn-primary btn-sm">
+              {{ i18n.t('ctaRequestBlood') }}
+            </a>
+          </div>
         </div>
 
         <div class="card filter-row">
@@ -104,6 +109,11 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
   `,
   styles: [
     `
+      .head-btns {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
       .filter-row {
         margin-bottom: 20px;
         max-width: 340px;

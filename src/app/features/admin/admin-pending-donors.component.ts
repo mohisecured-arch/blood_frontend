@@ -4,6 +4,7 @@ import { I18nService } from '../../core/i18n/i18n.service';
 import { DhakaDatePipe } from '../../core/pipes/dhaka-date.pipe';
 import { ApiService } from '../../core/services/api.service';
 import { StateFeedbackComponent } from '../../shared/components/state-feedback.component';
+import { resolveDonorPhoto } from '../../shared/utils/donor-photo.util';
 
 @Component({
   selector: 'app-admin-pending-donors',
@@ -39,7 +40,12 @@ import { StateFeedbackComponent } from '../../shared/components/state-feedback.c
             @for (d of items(); track d.id) {
               <tr>
                 <td>{{ d.createdAt | dhakaDate }}</td>
-                <td><strong>{{ d.fullName }}</strong></td>
+                <td>
+                  <div class="donor-cell">
+                    <img [src]="donorPhoto(d)" [alt]="d.displayName || d.fullName" class="tbl-avatar" />
+                    <strong>{{ d.fullName }}</strong>
+                  </div>
+                </td>
                 <td><span class="pill pill-danger">{{ d.bloodGroup?.code }}</span></td>
                 <td>{{ d.upazila?.nameEn }}, {{ d.district?.nameEn }}</td>
                 <td>{{ d.phoneE164 }}</td>
@@ -59,6 +65,19 @@ import { StateFeedbackComponent } from '../../shared/components/state-feedback.c
       .act-cell {
         display: flex;
         gap: 8px;
+      }
+      .donor-cell {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .tbl-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 1px solid var(--nbb-border);
+        flex-shrink: 0;
       }
     `,
   ],
@@ -92,5 +111,9 @@ export class AdminPendingDonorsComponent implements OnInit {
     this.api.post(`/admin/donors/${id}/approve`, { reason: 'Verified by admin' }).subscribe({
       next: () => this.load(),
     });
+  }
+
+  donorPhoto(d: any): string {
+    return resolveDonorPhoto(d);
   }
 }

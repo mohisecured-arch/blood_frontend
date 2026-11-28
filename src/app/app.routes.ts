@@ -45,11 +45,37 @@ export const routes: Routes = [
           ),
       },
       {
-        path: 'history',
+        path: 'assigned-requests',
+        loadComponent: () =>
+          import('./features/donor/donor-assigned-requests.component').then(
+            (m) => m.DonorAssignedRequestsComponent,
+          ),
+      },
+      {
+        path: 'assigned-requests/:id',
+        loadComponent: () =>
+          import('./features/donor/donor-assigned-request-detail.component').then(
+            (m) => m.DonorAssignedRequestDetailComponent,
+          ),
+      },
+      {
+        path: 'donation-history',
         loadComponent: () =>
           import('./features/donor/donor-history.component').then(
             (m) => m.DonorHistoryComponent,
           ),
+      },
+      {
+        path: 'recipients',
+        loadComponent: () =>
+          import('./features/donor/donor-recipients.component').then(
+            (m) => m.DonorRecipientsComponent,
+          ),
+      },
+      {
+        path: 'history',
+        redirectTo: 'donation-history',
+        pathMatch: 'full',
       },
       {
         path: 'notifications',
@@ -145,7 +171,60 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'tracking',
+        loadComponent: () =>
+          import('./features/admin/admin-tracking.component').then(
+            (m) => m.AdminTrackingComponent,
+          ),
+      },
+      {
+        path: 'tracking/:id',
+        loadComponent: () =>
+          import('./features/admin/admin-request-detail.component').then(
+            (m) => m.AdminRequestDetailComponent,
+          ),
+      },
+      {
+        path: 'donor-assignments',
+        loadComponent: () =>
+          import('./features/admin/admin-donor-assignments.component').then(
+            (m) => m.AdminDonorAssignmentsComponent,
+          ),
+      },
+      {
         path: 'reports',
+        loadComponent: () =>
+          import('./features/admin/admin-reports.component').then(
+            (m) => m.AdminReportsComponent,
+          ),
+      },
+      {
+        path: 'reports/donors',
+        data: { reportTab: 'donors' },
+        loadComponent: () =>
+          import('./features/admin/admin-reports.component').then(
+            (m) => m.AdminReportsComponent,
+          ),
+      },
+      {
+        path: 'reports/receivers',
+        data: { reportTab: 'receivers' },
+        loadComponent: () =>
+          import('./features/admin/admin-reports.component').then(
+            (m) => m.AdminReportsComponent,
+          ),
+      },
+      {
+        path: 'reports/donations',
+        data: { reportTab: 'donations' },
+        loadComponent: () =>
+          import('./features/admin/admin-reports.component').then(
+            (m) => m.AdminReportsComponent,
+          ),
+      },
+      {
+        path: 'reports/operations',
+        data: { reportTab: 'operations' },
         loadComponent: () =>
           import('./features/admin/admin-reports.component').then(
             (m) => m.AdminReportsComponent,
@@ -216,6 +295,27 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/public/blood-request-detail.component').then(
             (m) => m.BloodRequestDetailComponent,
+          ),
+      },
+      {
+        path: 'track',
+        loadComponent: () =>
+          import('./features/public/track-request.component').then(
+            (m) => m.TrackRequestComponent,
+          ),
+      },
+      {
+        path: 'track/:trackingNumber',
+        loadComponent: () =>
+          import('./features/public/track-request.component').then(
+            (m) => m.TrackRequestComponent,
+          ),
+      },
+      {
+        path: 'track-request',
+        loadComponent: () =>
+          import('./features/public/track-request.component').then(
+            (m) => m.TrackRequestComponent,
           ),
       },
       {

@@ -42,6 +42,7 @@ import { BrandLogoComponent } from '../shared/components/brand-logo.component';
             <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">{{ i18n.t('navHome') }}</a>
             <a routerLink="/find-donors" routerLinkActive="active">{{ i18n.t('navFindDonors') }}</a>
             <a routerLink="/blood-requests" routerLinkActive="active">{{ i18n.t('navRequests') }}</a>
+            <a routerLink="/track-request" routerLinkActive="active">{{ i18n.t('navTrackRequest') }}</a>
             <a routerLink="/register-donor" routerLinkActive="active">{{ i18n.t('navRegister') }}</a>
             <a routerLink="/campaigns" routerLinkActive="active">{{ i18n.t('navCampaigns') }}</a>
             <a routerLink="/about" routerLinkActive="active">{{ i18n.t('navAbout') }}</a>
@@ -68,6 +69,7 @@ import { BrandLogoComponent } from '../shared/components/brand-logo.component';
             <a routerLink="/request-blood" class="drawer-urgent" (click)="mobileMenuOpen.set(false)">✚ {{ i18n.t('emergencyRequestBtn') }}</a>
             <a routerLink="/find-donors" (click)="mobileMenuOpen.set(false)">{{ i18n.t('navFindDonors') }}</a>
             <a routerLink="/blood-requests" (click)="mobileMenuOpen.set(false)">{{ i18n.t('navRequests') }}</a>
+            <a routerLink="/track-request" (click)="mobileMenuOpen.set(false)">{{ i18n.t('navTrackRequest') }}</a>
             <a routerLink="/register-donor" (click)="mobileMenuOpen.set(false)">{{ i18n.t('navRegister') }}</a>
             <a routerLink="/campaigns" (click)="mobileMenuOpen.set(false)">{{ i18n.t('navCampaigns') }}</a>
             <a routerLink="/blood-donation-guide" (click)="mobileMenuOpen.set(false)">{{ i18n.t('navGuide') }}</a>
@@ -100,6 +102,7 @@ import { BrandLogoComponent } from '../shared/components/brand-logo.component';
               <li><a routerLink="/register-donor">{{ i18n.t('navRegister') }}</a></li>
               <li><a routerLink="/request-blood">{{ i18n.t('navRequestBlood') }}</a></li>
               <li><a routerLink="/blood-requests">{{ i18n.t('navRequests') }}</a></li>
+              <li><a routerLink="/track-request">{{ i18n.t('navTrackRequest') }}</a></li>
             </ul>
           </div>
           <div>
